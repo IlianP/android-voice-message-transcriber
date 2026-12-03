@@ -15,7 +15,7 @@ class WizperException(message: String) : Exception(message)
 
 /**
  * Orchestrates transcription and walks the configured providers in order of preference:
- * OpenRouter (MAI-Transcribe-2) first, then Groq, then the Soniox async API. Each step is
+ * OpenRouter (MAI-Transcribe-2.5) first, then Groq, then the Soniox async API. Each step is
  * skipped when its key is missing, so a partially configured app still works.
  */
 object WizperClient {
@@ -62,7 +62,7 @@ object WizperClient {
         val errors = mutableListOf<String>()
 
         if (openRouterApiKey.isNotBlank()) {
-            attempt("MAI-Transcribe-2 (OpenRouter)", errors) {
+            attempt("MAI-Transcribe-2.5 (OpenRouter)", errors) {
                 OpenRouterClient.transcribe(payload, openRouterApiKey, languageCode)
             }?.let { return it }
         }

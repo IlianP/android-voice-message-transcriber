@@ -128,7 +128,7 @@ fun SettingsScreen(
                 onValueChange = onOpenRouterKeyChange,
                 label = { Text("OpenRouter API-Key") },
                 supportingText = {
-                    Text("Primäres Modell: MAI-Transcribe-2 von Microsoft, rund 0,10 $ pro Stunde Audio. Auch für die Zusammenfassung.")
+                    Text("Primäres Modell: MAI-Transcribe-2.5 von Microsoft, rund 0,10 $ pro Stunde Audio. Auch für die Zusammenfassung.")
                 },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -139,7 +139,7 @@ fun SettingsScreen(
                 value = groqKey,
                 onValueChange = onGroqKeyChange,
                 label = { Text("Groq API-Key (Fallback, optional)") },
-                supportingText = { Text("Greift nur, wenn MAI-Transcribe-2 fehlschlägt.") },
+                supportingText = { Text("Greift nur, wenn MAI-Transcribe-2.5 fehlschlägt.") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),

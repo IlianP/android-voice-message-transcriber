@@ -39,7 +39,7 @@ die App den nächsten.
 
 | Dienst | Anbieter | Was übertragen wird | Speicherung beim Anbieter |
 |---|---|---|---|
-| OpenRouter (Modell Microsoft MAI-Transcribe-2) | OpenRouter, Inc., USA | Audio, gewählte Sprache | ⚠️ laut OpenRouter-Richtlinien prüfen und zitieren |
+| OpenRouter (Modell Microsoft MAI-Transcribe-2.5) | OpenRouter, Inc., USA | Audio, gewählte Sprache | ⚠️ laut OpenRouter-Richtlinien prüfen und zitieren |
 | Groq (Modell Whisper) | Groq, Inc., USA | Audio, gewählte Sprache | ⚠️ laut Groq-Richtlinien prüfen und zitieren |
 | Soniox | Soniox, Inc., USA | Audio | Die App lädt die Datei hoch und löscht sie samt Transkript beim Anbieter direkt nach dem Abruf. Reste nach einem Absturz räumt sie beim nächsten Start ab. |
 
