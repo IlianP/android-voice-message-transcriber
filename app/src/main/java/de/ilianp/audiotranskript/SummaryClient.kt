@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Summarizes a finished transcript through OpenRouter's chat endpoint, with the same key that
- * already pays for MAI-Transcribe-2 - no further provider, no further key.
+ * already pays for MAI-Transcribe-2.5 - no further provider, no further key.
  *
  * The model is DeepSeek V4.1 Flash: cheap (fractions of a cent per summary), recent, near the
  * price/capability Pareto front on Benchmark Heaven, and - unlike the equally cheap GLM 5.3

@@ -15,7 +15,7 @@ import java.util.Base64
 /**
  * Exercises [OpenRouterClient] against a [MockWebServer] instead of the live API, so these run
  * offline in CI without needing an OpenRouter key: the happy path including the exact request
- * shape MAI-Transcribe-2 expects, both OpenRouter error shapes (HTTP error and an `error` object
+ * shape MAI-Transcribe-2.5 expects, both OpenRouter error shapes (HTTP error and an `error` object
  * served with HTTP 200), and the audio-format mapping.
  */
 class OpenRouterClientTest {
@@ -49,7 +49,7 @@ class OpenRouterClientTest {
         assertEquals("Bearer key-1", request.getHeader("Authorization"))
 
         val body = JSONObject(request.body.readUtf8())
-        assertEquals("microsoft/mai-transcribe-2", body.getString("model"))
+        assertEquals("microsoft/mai-transcribe-2.5", body.getString("model"))
         assertEquals("de", body.getString("language"))
         val audio = body.getJSONObject("input_audio")
         assertEquals("ogg", audio.getString("format"))

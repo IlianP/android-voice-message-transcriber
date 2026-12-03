@@ -11,8 +11,9 @@ und **parallel Anhören**.
   `audio/*`. Im Teilen-Dialog stehen zwei Ziele zur Wahl: **„Transkript starten"** und
   **„Zwischenspeichern"** (siehe [Mehrere Nachrichten am Stück](#mehrere-nachrichten-am-stück)).
 - **Transkription** über:
-  - **OpenRouter** (`microsoft/mai-transcribe-2`) – primär. Microsofts MAI-Transcribe-2 führt
-    den FLEURS-Benchmark an und kostet 0,10 $ pro Stunde Audio; OpenRouter reicht den
+  - **OpenRouter** (`microsoft/mai-transcribe-2.5`) – primär. Microsofts MAI-Transcribe-2.5 ist der
+    Nachfolger von MAI-Transcribe-2 (das den FLEURS-Benchmark anführte) und kostet ebenfalls
+    0,10 $ pro Stunde Audio; OpenRouter reicht den
     Listenpreis von Microsoft durch, spart aber den Azure-Account. Audio geht base64-kodiert
     in einem einzigen Request raus, es bleibt nichts beim Anbieter liegen.
   - **Groq** (`whisper-large-v3-turbo`) – optionaler Fallback.
@@ -211,7 +212,7 @@ app/src/main/java/de/ilianp/audiotranskript/
 ├── PendingQueue.kt      # „Zwischenspeichern": geparkte Nachrichten bis zur letzten
 ├── QueueShareActivity.kt # unsichtbares Teilen-Ziel „Zwischenspeichern"
 ├── WizperClient.kt      # Orchestrierung: OpenRouter, dann Groq, dann Soniox
-├── OpenRouterClient.kt  # OpenRouter STT API (MAI-Transcribe-2)
+├── OpenRouterClient.kt  # OpenRouter STT API (MAI-Transcribe-2.5)
 ├── SummaryClient.kt     # Zusammenfassung über OpenRouter (DeepSeek V4.1 Flash)
 ├── GroqClient.kt        # Groq Whisper API
 ├── SonioxClient.kt      # Soniox Async API (Upload → Job → Poll → Ergebnis → Aufräumen)
@@ -371,7 +372,7 @@ abgelegt – sie stehen an keiner Stelle im Code oder im Build.
 ## Datenschutz
 
 Die App hat keinen eigenen Server. Geteilte Audiodateien werden zur Transkription direkt an den
-ersten Anbieter gesendet, für den ein Key eingetragen ist – **OpenRouter** (MAI-Transcribe-2),
+ersten Anbieter gesendet, für den ein Key eingetragen ist – **OpenRouter** (MAI-Transcribe-2.5),
 sonst bzw. als Fallback **Groq**, zuletzt **Soniox**; dort gelten deren Datenschutzbestimmungen. Soniox-Uploads löscht die App direkt nach
 dem Abruf des Transkripts wieder, Reste werden beim nächsten App-Start abgeräumt.
 API-Keys und Einstellungen bleiben lokal auf dem Gerät. Es findet keine Analyse,

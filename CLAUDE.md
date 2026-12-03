@@ -11,7 +11,7 @@ diese Datei ergänzt nur, was für die Arbeit am Repo selbst wichtig ist.
 `WizperClient.kt` orchestriert drei Anbieter, in dieser Reihenfolge, jeweils nur
 falls ein Key gesetzt ist:
 
-1. **OpenRouter** (`OpenRouterClient.kt`) – primär, `microsoft/mai-transcribe-2`.
+1. **OpenRouter** (`OpenRouterClient.kt`) – primär, `microsoft/mai-transcribe-2.5`.
 2. **Groq** (`GroqClient.kt`) – Fallback, `whisper-large-v3-turbo`.
 3. **Soniox** (`SonioxClient.kt`) – letzter Fallback, asynchron (Upload → Poll →
    Ergebnis → Löschen). Räumt beim App-Start eigene liegen gebliebene Uploads ab.

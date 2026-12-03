@@ -26,7 +26,7 @@ etwas anders aussieht als hier beschrieben, findest du den Punkt meist unter „
 | Wofür in der App | Transkription (erste Wahl) **und Zusammenfassung** | Transkription, wenn OpenRouter fehlt oder ausfällt | Transkription, wenn beide anderen ausfallen |
 | Kosten | Guthaben im Voraus, ab 5 $ (zzgl. ca. 5,5 % Gebühr). Transkription rund **0,10 $ pro Stunde Audio** | **Kostenloser Tarif** mit Tageslimit, keine Kreditkarte nötig | rund 0,10 $ pro Stunde Audio, Zahlungsmittel nötig |
 | Was kostet eine 1-Minuten-Nachricht? | ca. 0,2 Cent | nichts (im Gratis-Rahmen) | ca. 0,2 Cent |
-| Erkennungsqualität | sehr gut (Microsoft MAI-Transcribe-2) | gut (Whisper) | sehr gut |
+| Erkennungsqualität | sehr gut (Microsoft MAI-Transcribe-2.5) | gut (Whisper) | sehr gut |
 | Anmeldung | E-Mail oder Google-Konto | E-Mail oder Google-Konto | E-Mail |
 
 **Empfehlung:**

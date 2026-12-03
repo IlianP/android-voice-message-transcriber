@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Primary transcription via OpenRouter's speech-to-text endpoint, running Microsoft's
- * MAI-Transcribe-2.
+ * MAI-Transcribe-2.5 (successor of MAI-Transcribe-2, same price).
  *
  * OpenRouter bills the model at Microsoft's own list price, so this is the same rate as calling
  * Azure directly, but without needing an Azure subscription and Foundry resource. The audio is
@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 object OpenRouterClient {
     /** Overridable only so tests can point at a [okhttp3.mockwebserver.MockWebServer] instead. */
     internal var baseUrl = "https://openrouter.ai/api/v1"
-    private const val MODEL = "microsoft/mai-transcribe-2"
+    private const val MODEL = "microsoft/mai-transcribe-2.5"
 
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
