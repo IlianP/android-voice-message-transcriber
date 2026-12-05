@@ -25,7 +25,7 @@ import java.io.File
 import java.util.Base64
 
 /**
- * Covers [WizperClient]'s provider chain where it needs a real [android.content.Context] to read
+ * Covers [WizperClient] where it needs a real [android.content.Context] to read
  * the shared audio, which is why this runs under Robolectric rather than as a plain JVM test.
  */
 @RunWith(AndroidJUnit4::class)
@@ -41,7 +41,6 @@ class WizperClientTest {
         server = MockWebServer()
         server.start()
         OpenRouterClient.baseUrl = server.url("/api/v1").toString().trimEnd('/')
-        GroqClient.baseUrl = server.url("/groq").toString().trimEnd('/')
         audioFile = File.createTempFile("nachricht", ".ogg").apply { writeBytes(ByteArray(32)) }
     }
 
@@ -63,10 +62,6 @@ class WizperClientTest {
                     context = context,
                     audioUri = Uri.fromFile(audioFile),
                     openRouterApiKey = "sk-or-test",
-                    // Fallbacks configured too: a swallowed cancellation would walk right into
-                    // them and end in a WizperException listing three "failures".
-                    groqApiKey = "gsk-test",
-                    sonioxApiKey = "sxk-test",
                     languageCode = "de",
                 )
             }
@@ -93,8 +88,6 @@ class WizperClientTest {
         val texts = WizperClient.transcribeAll(
             listOf(payload(1), payload(2), payload(3)),
             openRouterApiKey = "sk-or-test",
-            groqApiKey = "",
-            sonioxApiKey = "",
             languageCode = "de",
             onProgress = { synchronized(progress) { progress += it } },
         )
@@ -117,8 +110,6 @@ class WizperClientTest {
             WizperClient.transcribeAll(
                 listOf(payload(1), payload(2), payload(3)),
                 openRouterApiKey = "sk-or-test",
-                groqApiKey = "",
-                sonioxApiKey = "",
                 languageCode = "de",
             )
         }.exceptionOrNull()
@@ -128,39 +119,25 @@ class WizperClientTest {
     }
 
     @Test
-    fun `each message of a batch falls back to the next provider on its own`() = runBlocking {
-        // OpenRouter fails only message 2; Groq has to step in for that one alone.
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                val path = request.path.orEmpty()
-                val raw = request.body.readByteArray()
-                val response = if (path.startsWith("/groq/")) {
-                    // Multipart upload: the audio bytes sit in the body as they are.
-                    val marker = if (raw.contains(ByteArray(16) { 2 })) 2 else 0
-                    MockResponse().setBody(JSONObject().put("text", "Groq $marker").toString())
-                } else {
-                    val body = JSONObject(String(raw))
-                    val marker = Base64.getDecoder()
-                        .decode(body.getJSONObject("input_audio").getString("data")).first()
-                    if (marker == 2.toByte()) {
-                        MockResponse().setResponseCode(503).setBody("ueberlastet")
-                    } else {
-                        MockResponse().setBody(JSONObject().put("text", "OpenRouter $marker").toString())
-                    }
-                }
-                return response.setHeader("Content-Type", "application/json")
-            }
-        }
+    fun `a network failure becomes a readable error`() = runBlocking {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
 
-        val texts = WizperClient.transcribeAll(
-            listOf(payload(1), payload(2), payload(3)),
-            openRouterApiKey = "sk-or-test",
-            groqApiKey = "gsk-test",
-            sonioxApiKey = "",
-            languageCode = "de",
-        )
+        val thrown = runCatching {
+            WizperClient.transcribe(payload(1), openRouterApiKey = "sk-or-test", languageCode = "de")
+        }.exceptionOrNull()
 
-        assertEquals(listOf("OpenRouter 1", "Groq 2", "OpenRouter 3"), texts)
+        assertTrue("Kein WizperException: $thrown", thrown is WizperException)
+        assertTrue(thrown!!.message!!, thrown.message!!.startsWith("Transkription fehlgeschlagen"))
+    }
+
+    @Test
+    fun `without a key nothing is sent`() = runBlocking {
+        val thrown = runCatching {
+            WizperClient.transcribeAll(listOf(payload(1)), openRouterApiKey = " ", languageCode = "de")
+        }.exceptionOrNull()
+
+        assertTrue("Kein WizperException: $thrown", thrown is WizperException)
+        assertEquals(0, server.requestCount)
     }
 
     @Test
@@ -182,9 +159,6 @@ class WizperClientTest {
             files.forEach { it.delete() }
         }
     }
-
-    private fun ByteArray.contains(part: ByteArray): Boolean =
-        (0..size - part.size).any { start -> part.indices.all { this[start + it] == part[it] } }
 
     private fun payload(marker: Byte) = AudioPayload(ByteArray(16) { marker }, "audio.ogg", "audio/ogg")
 

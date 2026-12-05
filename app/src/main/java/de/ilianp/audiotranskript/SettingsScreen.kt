@@ -63,10 +63,6 @@ fun SettingsScreen(
     history: TranscriptHistory,
     openRouterKey: String,
     onOpenRouterKeyChange: (String) -> Unit,
-    groqKey: String,
-    onGroqKeyChange: (String) -> Unit,
-    sonioxKey: String,
-    onSonioxKeyChange: (String) -> Unit,
     langCode: String,
     onLangSelect: (String) -> Unit,
     limits: HistoryLimits,
@@ -128,36 +124,14 @@ fun SettingsScreen(
                 onValueChange = onOpenRouterKeyChange,
                 label = { Text("OpenRouter API-Key") },
                 supportingText = {
-                    Text("Primäres Modell: MAI-Transcribe-2.5 von Microsoft, rund 0,10 $ pro Stunde Audio. Auch für die Zusammenfassung.")
+                    Text("Transkription mit MAI-Transcribe-2.5 von Microsoft, rund 0,10 $ pro Stunde Audio. Auch für die Zusammenfassung.")
                 },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            OutlinedTextField(
-                value = groqKey,
-                onValueChange = onGroqKeyChange,
-                label = { Text("Groq API-Key (Fallback, optional)") },
-                supportingText = { Text("Greift nur, wenn MAI-Transcribe-2.5 fehlschlägt.") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = sonioxKey,
-                onValueChange = onSonioxKeyChange,
-                label = { Text("Soniox API-Key (letzter Fallback, optional)") },
-                supportingText = {
-                    Text("Greift nur, wenn auch Groq fehlschlägt. Audio wird kurz hochgeladen und direkt nach der Transkription wieder gelöscht.")
-                },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // Ein Key genügt; wer noch keinen hat, braucht vor allem die Anleitung.
+            // Wer noch keinen Key hat, braucht vor allem die Anleitung.
             TextButton(onClick = { HelpLinks.open(context, HelpLinks.KEY_GUIDE) }) {
                 Text("Noch keinen Key? Anleitung: Key anlegen, Kosten")
             }
