@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -83,8 +84,7 @@ class ScreenshotTest {
     """.trimIndent().replace("\n", " ")
 
     /** The bottom-most piece of content, used to check nothing hides behind the player bar. */
-    private val lastLineOnScreen =
-        "Noch keine Jobs. Greift erst, wenn der Soniox-Fallback genutzt wird."
+    private val lastLineOnScreen = "Neu"
 
     @Before
     fun setUp() {
@@ -118,8 +118,6 @@ class ScreenshotTest {
         File(context.filesDir, "pending").deleteRecursively()
         Settings(context).apply {
             openRouterApiKey = ""
-            groqApiKey = ""
-            sonioxApiKey = ""
             historyLimits = HistoryLimits()
         }
     }
@@ -170,12 +168,13 @@ class ScreenshotTest {
         composeRule.onNodeWithText("Noch keinen Key? Anleitung: Key anlegen, Kosten").assertExists()
 
         // Saved as typed: there is no save button any more to forget.
-        composeRule.onNodeWithText("Groq API-Key (Fallback, optional)").performTextInput("gsk-neu")
+        composeRule.onNodeWithText("OpenRouter API-Key").performTextClearance()
+        composeRule.onNodeWithText("OpenRouter API-Key").performTextInput("sk-or-neu")
         composeRule.onNodeWithContentDescription("Zurück").performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription("Einstellungen").assertExists()
-        assertTrue("Groq-Key nicht gespeichert", Settings(context).groqApiKey == "gsk-neu")
+        assertTrue("OpenRouter-Key nicht gespeichert", Settings(context).openRouterApiKey == "sk-or-neu")
     }
 
     @Test
@@ -666,10 +665,7 @@ class ScreenshotTest {
 
     @Test
     fun `no summary is offered without an OpenRouter key`() {
-        Settings(context).apply {
-            openRouterApiKey = ""
-            groqApiKey = "gsk-demo"
-        }
+        Settings(context).openRouterApiKey = ""
         storeMessage(longTranscript, marker = 1)
 
         composeRule.setContent { AppScreen(sharedUris = emptyList()) }

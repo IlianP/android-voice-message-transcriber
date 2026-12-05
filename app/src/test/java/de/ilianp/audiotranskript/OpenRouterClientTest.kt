@@ -79,7 +79,7 @@ class OpenRouterClientTest {
 
     @Test
     fun `transcribe reports raw AAC by its MIME type, not its renamed extension`() = runTest {
-        // readAudio renames an AAC file to audio.m4a for Groq's sake, but the bytes are ADTS
+        // readAudio names an AAC file audio.m4a (as do history copies), but the bytes are ADTS
         // AAC - declaring them as an MP4 container would have OpenRouter decode the wrong thing.
         server.enqueue(jsonResponse(200, """{"text":"Hallo"}"""))
 

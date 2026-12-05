@@ -8,16 +8,14 @@ diese Datei ergänzt nur, was für die Arbeit am Repo selbst wichtig ist.
 
 ## Transkriptions-Provider
 
-`WizperClient.kt` orchestriert drei Anbieter, in dieser Reihenfolge, jeweils nur
-falls ein Key gesetzt ist:
+Es gibt genau einen: **OpenRouter** (`OpenRouterClient.kt`, `microsoft/mai-transcribe-2.5`).
+`WizperClient.kt` kümmert sich um Stapel, Fehlermeldungen und Abbruch. Die früheren Fallbacks
+Groq und Soniox sind im Dezember 2026 bewusst ausgebaut worden (MAI-Transcribe lief zuverlässig,
+eine Datenschutzerklärung mit einem Anbieter ist einfacher); `Settings.dropObsoleteKeys` löscht
+deren noch gespeicherte Keys. Nicht ohne Rücksprache wieder einbauen.
 
-1. **OpenRouter** (`OpenRouterClient.kt`) – primär, `microsoft/mai-transcribe-2.5`.
-2. **Groq** (`GroqClient.kt`) – Fallback, `whisper-large-v3-turbo`.
-3. **Soniox** (`SonioxClient.kt`) – letzter Fallback, asynchron (Upload → Poll →
-   Ergebnis → Löschen). Räumt beim App-Start eigene liegen gebliebene Uploads ab.
-
-Ein `CancellationException` (Nutzer bricht ab) wird in `WizperClient.attempt()`
-bewusst nicht als Provider-Fehler behandelt, sondern durchgereicht — siehe den
+Ein `CancellationException` (Nutzer bricht ab) wird in `WizperClient.transcribe()`
+bewusst nicht als Transkriptionsfehler behandelt, sondern durchgereicht — siehe den
 Kommentar dort, falls das mal wieder auffällt.
 
 ## Verlauf (Persistenz)
@@ -107,7 +105,7 @@ nur von Hand), vor Änderungen an Modell/Routing/Reasoning erneut laufen lassen.
 ./gradlew testDebugUnitTest --tests '*ScreenshotTest*'   # UI-Screenshots via Robolectric
 ```
 
-Alle Provider-Clients (OpenRouter, Groq, Soniox, Summary) haben `internal var baseUrl`, damit Tests sie gegen einen
+Beide API-Clients (OpenRouter, Summary) haben `internal var baseUrl`, damit Tests sie gegen einen
 `MockWebServer` umbiegen können, statt echte Keys zu brauchen.
 
 Das Android SDK ist in einer frischen Cloud-Session nicht vorinstalliert und
