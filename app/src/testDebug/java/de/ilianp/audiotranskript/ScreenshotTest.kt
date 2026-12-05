@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -167,6 +168,7 @@ class ScreenshotTest {
         composeRule.onNodeWithText("Noch keinen Key? Anleitung: Key anlegen, Kosten").assertExists()
 
         // Saved as typed: there is no save button any more to forget.
+        composeRule.onNodeWithText("OpenRouter API-Key").performTextClearance()
         composeRule.onNodeWithText("OpenRouter API-Key").performTextInput("sk-or-neu")
         composeRule.onNodeWithContentDescription("Zurück").performClick()
         composeRule.waitForIdle()

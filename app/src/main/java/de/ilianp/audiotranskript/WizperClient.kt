@@ -6,6 +6,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.atomic.AtomicInteger
@@ -39,8 +41,9 @@ object WizperClient {
      * upload, and once for the copy [TranscriptHistory] keeps so the message stays playable
      * after the shared URI's grant is gone.
      *
-     * A cancellation (the user pressing "Abbrechen") is rethrown as it is: the blocking HTTP call
-     * only notices that the job is gone once it returns, and turning that into a transcription
+     * A cancellation (the user pressing "Abbrechen") stays a cancellation: the blocking HTTP call
+     * only notices that the job is gone once it returns - often with an I/O error of its own, which
+     * is why the job is checked before any failure is reported. Turning it into a transcription
      * error would show "Abbrechen" as a failure and let the abandoned run write its state over a
      * newer one.
      */
@@ -55,6 +58,7 @@ object WizperClient {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
             throw WizperException("Transkription fehlgeschlagen: ${e.message}")
         }
     }
