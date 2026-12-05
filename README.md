@@ -397,4 +397,4 @@ Ausführlicher, als Entwurf für den Play Store: [docs/datenschutz.md](docs/date
 ## Google Play (in Vorbereitung)
 
 Die Verteilung über Google Play ist vorbereitet, aber noch nicht umgesetzt. Checkliste, Technik,
-Store-Texte und offene Punkte: [docs/play-store/](docs/play-store/README.md).
+Store-Texte und Hintergründe: [docs/play-store/](docs/play-store/README.md); die offenen Punkte stehen in cotrack.

@@ -100,7 +100,7 @@ Note: the app interface is currently German only.
 
 ⚠️ Die App-Oberfläche ist nur auf Deutsch. Ein englischer Eintrag ist möglich, sollte das aber
 sagen (siehe letzter Satz), sonst gibt es enttäuschte Bewertungen. Alternative: Eintrag nur auf
-Deutsch und Verfügbarkeit auf DACH-Länder beschränken. Siehe Entscheidung D3 in der Übersicht.
+Deutsch und Verfügbarkeit auf DACH-Länder beschränken. Siehe Entscheidung D3 in cotrack (`AT:D3`).
 
 ## 3.5 Grafiken, die du brauchst
 

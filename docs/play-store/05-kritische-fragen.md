@@ -103,6 +103,6 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
 - Die **Zusammenfassung** erzwingt bei OpenRouter `data_collection: deny` und `zdr: true`.
   Die **Transkription** über OpenRouter (`OpenRouterClient.kt`) setzt diese Routing-Vorgaben
   **nicht**. Für die Store-Angabe „Daten werden nicht gespeichert“ wäre es konsistent, das
-  nachzuziehen, sofern MAI-Transcribe-2.5 dann noch erreichbar ist. Idee I3 in der Übersicht.
+  nachzuziehen, sofern MAI-Transcribe-2.5 dann noch erreichbar ist. Idee I3 in cotrack (`AT:I3`).
 - Die README-Sektion „Datenschutz“ nannte bis zu dieser Überarbeitung noch Groq als
   Hauptanbieter. Sie ist jetzt korrigiert.

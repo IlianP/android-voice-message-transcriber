@@ -65,7 +65,7 @@ Stapel löschen. `readBatch` begrenzt einen Stapel auf `MAX_BATCH_BYTES` (50 MB)
 `WizperClient.transcribeAll` macht einen Request pro Nachricht, `MessagePlayerController`
 spielt die Dateien als eine durchgehende Zeitleiste. Ein Stapel ist im Verlauf ein Eintrag
 (`audioFileNames`/`segments`); alte Einträge mit einzelnem `audio`-Feld werden weiter gelesen.
-Ideen für später stehen in `ROADMAP.md`.
+Ideen für später stehen in cotrack (Projekt `AT`).
 
 ## Wiedergabe-Benachrichtigung
 
@@ -165,7 +165,7 @@ ursprünglich fälschlich behauptet und war nie Teil des Skills.
 
 ## Google Play (in Vorbereitung)
 
-Unterlagen und offene Punkte unter `docs/play-store/`. Für den Code wichtig: `targetSdk` 36 ist
+Unterlagen unter `docs/play-store/`, offene Punkte in cotrack (Projekt `AT`). Für den Code wichtig: `targetSdk` 36 ist
 Play-Pflicht (AGP 8.5.2 baut es nur mit `android.suppressUnsupportedCompileSdk`; Robolectric
 läuft per `robolectric.properties` auf API 35). `release.yml` baut neben dem APK ein AAB aus
 **demselben Lauf** (gleicher versionCode = `run_number`, Workflow daher nie umbenennen) und
