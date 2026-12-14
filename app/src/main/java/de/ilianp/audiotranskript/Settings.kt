@@ -25,25 +25,13 @@ class Settings(context: Context) {
 
     private val prefs: SharedPreferences = createPrefs(context).also { securePrefs ->
         migrateLegacy(context, securePrefs)
-        dropObsoleteFalKey(context, securePrefs)
+        dropObsoleteKeys(securePrefs)
     }
 
     var openRouterApiKey: String
         get() = prefs.getString(KEY_OPENROUTER, "") ?: ""
         set(value) {
             prefs.edit().putString(KEY_OPENROUTER, value.trim()).apply()
-        }
-
-    var groqApiKey: String
-        get() = prefs.getString(KEY_GROQ, "") ?: ""
-        set(value) {
-            prefs.edit().putString(KEY_GROQ, value.trim()).apply()
-        }
-
-    var sonioxApiKey: String
-        get() = prefs.getString(KEY_SONIOX, "") ?: ""
-        set(value) {
-            prefs.edit().putString(KEY_SONIOX, value.trim()).apply()
         }
 
     var languageCode: String
@@ -77,9 +65,9 @@ class Settings(context: Context) {
         private const val LEGACY_FILE = "settings"
         private const val PROBE_FILE = "settings_encryption_probe"
         private const val KEY_OPENROUTER = "openrouter_api_key"
-        private const val KEY_GROQ = "api_key"
-        private const val KEY_SONIOX = "soniox_api_key"
-        private const val KEY_LEGACY_FAL = "fal_api_key"
+
+        /** Keys of providers the app no longer uses (fal.ai, Groq, Soniox). */
+        private val OBSOLETE_KEYS = listOf("fal_api_key", "api_key", "soniox_api_key")
         private const val KEY_LANG = "language"
         private const val KEY_SPEED = "playback_speed"
         private const val KEY_HISTORY_ENTRIES = "history_max_entries"
@@ -145,31 +133,25 @@ class Settings(context: Context) {
             )
         }
 
-        /** Copies keys from the old plaintext file into [securePrefs] once, then clears them. */
+        /**
+         * The very first versions kept their settings in a plaintext file. Of those only the
+         * language is still worth carrying over: the API key in it was a Groq key, which the
+         * app no longer uses. The file is cleared either way, so no key stays behind in it.
+         */
         private fun migrateLegacy(context: Context, securePrefs: SharedPreferences) {
             val legacy = context.getSharedPreferences(LEGACY_FILE, Context.MODE_PRIVATE)
-            val hasLegacy = legacy.contains(KEY_GROQ) || legacy.contains(KEY_LANG)
-            if (!hasLegacy || securePrefs.contains(KEY_GROQ)) return
-
-            securePrefs.edit()
-                .putString(KEY_GROQ, legacy.getString(KEY_GROQ, "") ?: "")
-                .putString(KEY_LANG, legacy.getString(KEY_LANG, "") ?: "")
-                .apply()
+            if (legacy.all.isEmpty()) return
+            if (legacy.contains(KEY_LANG) && !securePrefs.contains(KEY_LANG)) {
+                securePrefs.edit().putString(KEY_LANG, legacy.getString(KEY_LANG, "") ?: "").apply()
+            }
             legacy.edit().clear().apply()
         }
 
-        /**
-         * fal.ai was replaced by Soniox, so a stored fal key is dead weight. Remove it from both
-         * stores — including the plaintext file, which [migrateLegacy] may have skipped.
-         */
-        private fun dropObsoleteFalKey(context: Context, securePrefs: SharedPreferences) {
-            if (securePrefs.contains(KEY_LEGACY_FAL)) {
-                securePrefs.edit().remove(KEY_LEGACY_FAL).apply()
-            }
-            val legacy = context.getSharedPreferences(LEGACY_FILE, Context.MODE_PRIVATE)
-            if (legacy.contains(KEY_LEGACY_FAL)) {
-                legacy.edit().remove(KEY_LEGACY_FAL).apply()
-            }
+        /** A stored key for a provider the app dropped is dead weight - and still a secret. */
+        private fun dropObsoleteKeys(securePrefs: SharedPreferences) {
+            val stale = OBSOLETE_KEYS.filter { securePrefs.contains(it) }
+            if (stale.isEmpty()) return
+            securePrefs.edit().apply { stale.forEach { remove(it) } }.apply()
         }
     }
 }

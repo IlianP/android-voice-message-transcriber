@@ -10,18 +10,12 @@ und **parallel Anhören**.
 - **Teilen → Transkribieren**: reagiert auf `ACTION_SEND` (und `ACTION_SEND_MULTIPLE`) mit
   `audio/*`. Im Teilen-Dialog stehen zwei Ziele zur Wahl: **„Transkript starten"** und
   **„Zwischenspeichern"** (siehe [Mehrere Nachrichten am Stück](#mehrere-nachrichten-am-stück)).
-- **Transkription** über:
-  - **OpenRouter** (`microsoft/mai-transcribe-2.5`) – primär. Microsofts MAI-Transcribe-2.5 ist der
+- **Transkription** über **OpenRouter** (`microsoft/mai-transcribe-2.5`). Microsofts MAI-Transcribe-2.5 ist der
     Nachfolger von MAI-Transcribe-2 (das den FLEURS-Benchmark anführte) und kostet ebenfalls
     0,10 $ pro Stunde Audio; OpenRouter reicht den
     Listenpreis von Microsoft durch, spart aber den Azure-Account. Audio geht base64-kodiert
-    in einem einzigen Request raus, es bleibt nichts beim Anbieter liegen.
-  - **Groq** (`whisper-large-v3-turbo`) – optionaler Fallback.
-  - **Soniox** (`stt-async-v5`) – letzter Fallback (kurzer Upload, wird direkt nach dem
-    Abruf des Texts wieder gelöscht; Soniox selbst löscht Uploads nie automatisch).
-    Beim App-Start werden zusätzlich Reste abgeräumt, falls die App vorher abgestürzt ist –
-    ausschließlich eigene Uploads, erkennbar an `client_reference_id`, und erst ab 10 Minuten
-    Alter, damit eine laufende Transkription nicht getroffen wird.
+    in einem einzigen Request raus, es bleibt nichts beim Anbieter liegen. Frühere Fallbacks
+    (Groq, Soniox) sind ausgebaut; deren gespeicherte Keys löscht die App beim Start.
 - **▶️ Nachricht anhören** direkt beim Lesen, mit einstellbarem Tempo **1× / 1,5× / 2× / 2,5×**,
   Play/Pause, Fortschrittsleiste und Zeitanzeige.
 - **Wiedergabe-Benachrichtigung** wie bei Spotify & Co.: solange eine Nachricht läuft, steht sie
@@ -211,14 +205,11 @@ app/src/main/java/de/ilianp/audiotranskript/
 ├── TranscriptHistory.kt # Verlauf: Transkripte + Audiokopien in filesDir, Grenzen einstellbar
 ├── PendingQueue.kt      # „Zwischenspeichern": geparkte Nachrichten bis zur letzten
 ├── QueueShareActivity.kt # unsichtbares Teilen-Ziel „Zwischenspeichern"
-├── WizperClient.kt      # Orchestrierung: OpenRouter, dann Groq, dann Soniox
+├── WizperClient.kt      # Orchestrierung: Stapel, Fehlermeldungen, Abbruch
 ├── OpenRouterClient.kt  # OpenRouter STT API (MAI-Transcribe-2.5)
 ├── SummaryClient.kt     # Zusammenfassung über OpenRouter (DeepSeek V4.1 Flash)
-├── GroqClient.kt        # Groq Whisper API
-├── SonioxClient.kt      # Soniox Async API (Upload → Job → Poll → Ergebnis → Aufräumen)
 ├── AudioInput.kt        # Liest die geteilte Audiodatei + MIME-/Endungs-Erkennung
-├── Settings.kt          # SharedPreferences + Sprachoptionen
-└── DebugLog.kt          # Soniox-Job-Log (nur Debug-Builds)
+└── Settings.kt          # SharedPreferences + Sprachoptionen
 ```
 
 ## Installation
@@ -348,33 +339,25 @@ Request-Form (Modell, base64-Audio, Format-Mapping, Sprache), beide OpenRouter-F
 `SummaryClientTest.kt` macht dasselbe für die Zusammenfassung, inklusive Datenschutz-Routing
 und nummerierter Stapel.
 
-`app/src/test/.../SonioxClientTest.kt` deckt `SonioxClient` gegen einen `MockWebServer` ab:
-Upload → Poll → Transkript → Aufräumen im Erfolgsfall, beide Soniox-Fehlerformen (HTTP-Fehler
-mit `message`-Feld und `status: error`), Timeout, sowie alle Filterregeln des Start-Sweeps
-(`cleanUpLeftovers`) – eigener vs. fremder `client_reference_id`, Alters-Schwelle, laufende
-Jobs, Pagination. Läuft komplett offline über `./gradlew test`, ohne echten Soniox-Key.
-`SonioxClient.baseUrl`/`pollIntervalMs`/`timeoutMs` sind dafür `internal var` statt `const val`,
-damit Tests sie umbiegen können.
+Beide laufen komplett offline über `./gradlew test`, ohne echten Key: `baseUrl` ist dafür
+`internal var` statt `const val`, damit Tests sie umbiegen können.
 
 ## Einrichtung
 
-Beim ersten Start über „Einstellungen öffnen" (oder das Zahnrad oben rechts) einen API-Key
-eintragen – gespeichert wird beim Tippen. Danach eine Sprachnachricht aus einer anderen App mit
+Beim ersten Start über „Einstellungen öffnen" (oder das Zahnrad oben rechts) einen
+OpenRouter-API-Key eintragen – gespeichert wird beim Tippen. Danach eine Sprachnachricht aus einer anderen App mit
 „Audio-Transkript" teilen.
 
-Welcher Anbieter, was er kostet und wie man den Key Schritt für Schritt anlegt, steht in der
-**[Anleitung: eigenen API-Key anlegen](docs/anleitung-api-keys.md)**. Kurzfassung: kostenlos
-geht es mit Groq, die beste Erkennung und die Zusammenfassung gibt es mit OpenRouter.
+Was das kostet und wie man den Key Schritt für Schritt anlegt, steht in der
+**[Anleitung: eigenen API-Key anlegen](docs/anleitung-api-keys.md)**.
 
-Die Keys werden ausschließlich in der App eingegeben und verschlüsselt auf dem Gerät
-abgelegt – sie stehen an keiner Stelle im Code oder im Build.
+Der Key wird ausschließlich in der App eingegeben und verschlüsselt auf dem Gerät
+abgelegt – er steht an keiner Stelle im Code oder im Build.
 
 ## Datenschutz
 
-Die App hat keinen eigenen Server. Geteilte Audiodateien werden zur Transkription direkt an den
-ersten Anbieter gesendet, für den ein Key eingetragen ist – **OpenRouter** (MAI-Transcribe-2.5),
-sonst bzw. als Fallback **Groq**, zuletzt **Soniox**; dort gelten deren Datenschutzbestimmungen. Soniox-Uploads löscht die App direkt nach
-dem Abruf des Transkripts wieder, Reste werden beim nächsten App-Start abgeräumt.
+Die App hat keinen eigenen Server. Geteilte Audiodateien werden zur Transkription direkt an
+**OpenRouter** (MAI-Transcribe-2.5) gesendet; dort gelten dessen Datenschutzbestimmungen.
 API-Keys und Einstellungen bleiben lokal auf dem Gerät. Es findet keine Analyse,
 kein Tracking und keine Übertragung an Dritte darüber hinaus statt.
 

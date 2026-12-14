@@ -6,6 +6,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.atomic.AtomicInteger
@@ -14,9 +16,9 @@ import java.util.concurrent.atomic.AtomicInteger
 class WizperException(message: String) : Exception(message)
 
 /**
- * Orchestrates transcription and walks the configured providers in order of preference:
- * OpenRouter (MAI-Transcribe-2.5) first, then Groq, then the Soniox async API. Each step is
- * skipped when its key is missing, so a partially configured app still works.
+ * Orchestrates transcription: every message goes to OpenRouter (MAI-Transcribe-2.5). There used
+ * to be fallbacks (Groq, Soniox); they were dropped once MAI-Transcribe had proven reliable, which
+ * keeps the app to one provider - one key to enter, one privacy policy to point at.
  */
 object WizperClient {
 
@@ -24,22 +26,12 @@ object WizperClient {
         context: Context,
         audioUri: Uri,
         openRouterApiKey: String,
-        groqApiKey: String,
-        sonioxApiKey: String,
         languageCode: String,
-        onSonioxJob: (String) -> Unit = {},
     ): String {
         // Checked before the file is touched, so a missing key reports itself as such rather
         // than as whatever reading the audio happens to run into.
-        requireAnyKey(openRouterApiKey, groqApiKey, sonioxApiKey)
-        return transcribe(
-            readAudio(context, audioUri),
-            openRouterApiKey,
-            groqApiKey,
-            sonioxApiKey,
-            languageCode,
-            onSonioxJob,
-        )
+        requireKey(openRouterApiKey)
+        return transcribe(readAudio(context, audioUri), openRouterApiKey, languageCode)
     }
 
     /**
@@ -48,38 +40,27 @@ object WizperClient {
      * The caller keeps the [AudioPayload] because the bytes are needed twice: once for the
      * upload, and once for the copy [TranscriptHistory] keeps so the message stays playable
      * after the shared URI's grant is gone.
+     *
+     * A cancellation (the user pressing "Abbrechen") stays a cancellation: the blocking HTTP call
+     * only notices that the job is gone once it returns - often with an I/O error of its own, which
+     * is why the job is checked before any failure is reported. Turning it into a transcription
+     * error would show "Abbrechen" as a failure and let the abandoned run write its state over a
+     * newer one.
      */
     suspend fun transcribe(
         payload: AudioPayload,
         openRouterApiKey: String,
-        groqApiKey: String,
-        sonioxApiKey: String,
         languageCode: String,
-        onSonioxJob: (String) -> Unit = {},
     ): String {
-        requireAnyKey(openRouterApiKey, groqApiKey, sonioxApiKey)
-
-        val errors = mutableListOf<String>()
-
-        if (openRouterApiKey.isNotBlank()) {
-            attempt("MAI-Transcribe-2.5 (OpenRouter)", errors) {
-                OpenRouterClient.transcribe(payload, openRouterApiKey, languageCode)
-            }?.let { return it }
+        requireKey(openRouterApiKey)
+        return try {
+            OpenRouterClient.transcribe(payload, openRouterApiKey, languageCode)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            throw WizperException("Transkription fehlgeschlagen: ${e.message}")
         }
-
-        if (groqApiKey.isNotBlank()) {
-            attempt("Groq", errors) {
-                GroqClient.transcribe(payload, groqApiKey, languageCode)
-            }?.let { return it }
-        }
-
-        if (sonioxApiKey.isNotBlank()) {
-            attempt("Soniox-Fallback", errors) {
-                SonioxClient.transcribe(payload, sonioxApiKey, languageCode, onSonioxJob)
-            }?.let { return it }
-        }
-
-        throw WizperException(errors.joinToString("\n\n"))
     }
 
     /**
@@ -89,21 +70,18 @@ object WizperClient {
      * One request per message rather than one for stitched-together audio: the files may not
      * even share a codec, and cutting audio on the device buys nothing the caller cannot get by
      * joining the texts. The requests run side by side (at most [MAX_PARALLEL] at a time, to
-     * stay clear of provider rate limits), each walking the provider chain on its own. One
-     * message failing fails the batch, naming the message, and cancels the rest.
+     * stay clear of provider rate limits). One message failing fails the batch, naming the
+     * message, and cancels the rest.
      *
      * [onProgress] reports how many messages are done so far.
      */
     suspend fun transcribeAll(
         payloads: List<AudioPayload>,
         openRouterApiKey: String,
-        groqApiKey: String,
-        sonioxApiKey: String,
         languageCode: String,
         onProgress: (done: Int) -> Unit = {},
-        onSonioxJob: (String) -> Unit = {},
     ): List<String> {
-        requireAnyKey(openRouterApiKey, groqApiKey, sonioxApiKey)
+        requireKey(openRouterApiKey)
         val done = AtomicInteger(0)
         val permits = Semaphore(MAX_PARALLEL)
         return coroutineScope {
@@ -111,14 +89,7 @@ object WizperClient {
                 async {
                     val text = permits.withPermit {
                         try {
-                            transcribe(
-                                payload,
-                                openRouterApiKey,
-                                groqApiKey,
-                                sonioxApiKey,
-                                languageCode,
-                                onSonioxJob,
-                            )
+                            transcribe(payload, openRouterApiKey, languageCode)
                         } catch (e: WizperException) {
                             if (payloads.size == 1) throw e
                             throw WizperException("Nachricht ${index + 1} von ${payloads.size}:\n${e.message}")
@@ -145,31 +116,9 @@ object WizperClient {
     /** How many messages of a batch are sent to a provider at the same time. */
     private const val MAX_PARALLEL = 3
 
-    private fun requireAnyKey(openRouterApiKey: String, groqApiKey: String, sonioxApiKey: String) {
-        if (openRouterApiKey.isBlank() && groqApiKey.isBlank() && sonioxApiKey.isBlank()) {
-            throw WizperException("Kein API-Key gesetzt. Bitte in den Einstellungen eintragen.")
+    private fun requireKey(openRouterApiKey: String) {
+        if (openRouterApiKey.isBlank()) {
+            throw WizperException("Kein OpenRouter-API-Key gesetzt. Bitte in den Einstellungen eintragen.")
         }
-    }
-
-    /**
-     * Runs one provider, returning null once its failure has been recorded so the next one can
-     * take over.
-     *
-     * A cancellation is not such a failure and is rethrown: the blocking HTTP calls only notice
-     * that the job is gone once they return, and swallowing that here would walk the remaining
-     * providers, report "Abbrechen" as a transcription error, and let the abandoned run write
-     * its state over a newer one.
-     */
-    private suspend fun attempt(
-        label: String,
-        errors: MutableList<String>,
-        block: suspend () -> String,
-    ): String? = try {
-        block()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        errors += "$label fehlgeschlagen: ${e.message}"
-        null
     }
 }

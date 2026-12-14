@@ -43,18 +43,15 @@ FUNKTIONEN
 • Keine Werbung, kein Konto bei uns, kein Tracking
 
 DEIN EIGENER API-KEY – WICHTIG
-Audio-Transkript hat keinen eigenen Server und kein Abo. Die Transkription übernimmt ein
-Dienst deiner Wahl, bei dem du dich selbst anmeldest:
-• Groq – kostenloser Tarif mit Tageslimit, keine Kreditkarte nötig
-• OpenRouter – beste Erkennung und Zusammenfassung, Guthaben im Voraus (ab 5 $; eine Minute Audio
-  kostet etwa 0,2 Cent)
-• Soniox – optional als Reserve
-Ohne einen solchen Key funktioniert die App nicht. Eine Schritt-für-Schritt-Anleitung findest du
+Audio-Transkript hat keinen eigenen Server und kein Abo. Die Transkription übernimmt
+OpenRouter (Modell MAI-Transcribe-2.5 von Microsoft), wo du dich selbst anmeldest. Bezahlt wird
+per Guthaben im Voraus, ab 5 $; eine Minute Audio kostet etwa 0,2 Cent.
+Ohne diesen Key funktioniert die App nicht. Eine Schritt-für-Schritt-Anleitung findest du
 unter: ⚠️ <Link zur Anleitungsseite>
 
 DATENSCHUTZ
-Deine Sprachnachricht geht nur, wenn du sie teilst, direkt von deinem Handy an den Dienst, dessen
-Key du eingetragen hast. Sie läuft nicht über einen Server des Entwicklers. Verlauf und Keys
+Deine Sprachnachricht geht nur, wenn du sie teilst, direkt von deinem Handy an OpenRouter, mit
+deinem eigenen Key. Sie läuft nicht über einen Server des Entwicklers. Verlauf und Keys
 bleiben verschlüsselt bzw. privat auf dem Gerät und sind vom Cloud-Backup ausgenommen.
 
 Open Source: ⚠️ <Link zum GitHub-Repository>
@@ -82,13 +79,10 @@ FEATURES
 • No ads, no account with us, no tracking
 
 YOUR OWN API KEY – IMPORTANT
-Audio-Transkript has no server of its own and no subscription. Transcription is done by a service
-of your choice that you sign up for yourself:
-• Groq – free tier with a daily limit, no credit card needed
-• OpenRouter – best accuracy plus summaries, prepaid credits (from $5; one minute of audio costs
-  about $0.002)
-• Soniox – optional fallback
-The app does not work without such a key. Step-by-step guide: ⚠️ <link>
+Audio-Transkript has no server of its own and no subscription. Transcription is done by
+OpenRouter (Microsoft's MAI-Transcribe-2.5 model), which you sign up for yourself. It runs on
+prepaid credits, from $5; one minute of audio costs about $0.002.
+The app does not work without this key. Step-by-step guide: ⚠️ <link>
 
 PRIVACY
 Your voice message is sent only when you share it, directly from your phone to the service whose
@@ -117,7 +111,7 @@ Für Screenshots eine **erfundene, harmlose Beispiel-Nachricht** verwenden, kein
 Grundlage (*Auszug* aus support.google.com/…/answer/10787469): „Erheben“ (collect) heißt, die
 App überträgt Daten **vom Gerät weg**, ausdrücklich auch an Dritte. Dass der Nutzer seinen
 eigenen API-Key mitbringt, ist **keine** Ausnahme, die gefunden wurde. Audio an
-OpenRouter/Groq/Soniox ist also als **erhoben** anzugeben. Für „Teilen“ (share) gibt es eine
+OpenRouter ist also als **erhoben** anzugeben. Für „Teilen“ (share) gibt es eine
 Ausnahme bei Übertragungen, die der Nutzer **gezielt auslöst und erwartet**. Das passt hier,
 weil jede Transkription durch Teilen oder Auswählen und jede Zusammenfassung durch einen Tipp
 ausgelöst wird. Was nur auf dem Gerät bleibt (Verlauf, Warteschlange, Einstellungen), gilt
@@ -128,14 +122,14 @@ ausgelöst wird. Was nur auf dem Gerät bleibt (Verlauf, Warteschlange, Einstell
 | Frage | Antwort |
 |---|---|
 | Erhebt oder teilt die App erforderliche Nutzerdatentypen? | **Ja** |
-| Werden alle erhobenen Daten bei der Übertragung verschlüsselt? | **Ja** (alle Anbieter-Endpunkte nur per HTTPS) |
+| Werden alle erhobenen Daten bei der Übertragung verschlüsselt? | **Ja** (OpenRouter nur per HTTPS) |
 | Bietet ihr Nutzern eine Möglichkeit, das Löschen ihrer Daten zu beantragen? | ⚠️ offen. Beim Entwickler liegen keine Daten. Lokale Daten löscht der Nutzer selbst (Verlauf löschen/deinstallieren), beim Anbieter in seinem eigenen Konto. Vorschlag: **„Nein“** und in der Datenschutzerklärung erklären, warum. Alternativ „Ja“ mit Verweis auf die In-App-Löschung. Vor dem Absenden die Hilfetexte im Formular lesen |
 
 ### Datentypen
 
 | Kategorie → Typ | Erhoben | Geteilt | Kurzlebig verarbeitet? | Erforderlich/optional | Zweck |
 |---|---|---|---|---|---|
-| **Audio → Sprach- oder Tonaufnahmen** | Ja | Nein (Ausnahme: vom Nutzer ausgelöste Übertragung) | ⚠️ Für die App selbst ja (nur im Speicher, bis die Antwort da ist). Beim Anbieter gelten dessen Regeln, Soniox: Upload wird direkt gelöscht. Vorschlag: **Ja** | Erforderlich (Kernfunktion) | App-Funktionalität |
+| **Audio → Sprach- oder Tonaufnahmen** | Ja | Nein (Ausnahme: vom Nutzer ausgelöste Übertragung) | ⚠️ Für die App selbst ja (nur im Speicher, bis die Antwort da ist). Bei OpenRouter gelten dessen Regeln (siehe K9/I3). Vorschlag: **Ja** | Erforderlich (Kernfunktion) | App-Funktionalität |
 | **App-Aktivität → Andere nutzergenerierte Inhalte** (Transkript-Text für die Zusammenfassung) | Ja | Nein (wie oben) | Ja | **Optional** (nur auf Tipp) | App-Funktionalität |
 
 **Nicht** angeben: Standort, Kontakte, Identifikatoren, Gerätekennungen, Absturzberichte,
@@ -166,8 +160,7 @@ Pflicht für jede App. Ohne Einstufung entfernt Google die App (*Auszug*, Klarst
 - **Erwartetes Ergebnis:** USK 0 / PEGI 3 / „Everyone“.
 
 **Zielgruppe** (*App-Inhalte → Zielgruppe und Inhalte*): **18+** empfohlen. Die App richtet sich
-nicht an Kinder, und die Anbieter haben eigene Mindestalter (⚠️ in deren AGB prüfen: OpenRouter,
-Groq, Soniox). Kein Kinder-Schwerpunkt, also gilt die Familienrichtlinie nicht.
+nicht an Kinder, und OpenRouter hat ein eigenes Mindestalter (⚠️ in dessen AGB prüfen). Kein Kinder-Schwerpunkt, also gilt die Familienrichtlinie nicht.
 
 **KI-Inhalte-Richtlinie** (*Auszug* …/answer/14094294): Apps mit generativer KI brauchen eine
 Meldefunktion in der App. **Ausgenommen** sind ausdrücklich Apps, die nur nicht-KI-Inhalte
@@ -183,27 +176,29 @@ dauerhaft gültige, wiederverwendbare Zugangsdaten **auf Englisch** (*Auszug*
 …/answer/15748846). Ausdrücklich zu „Bring your own API key“ war nichts zu finden. Prüfer
 müssen die Kernfunktion aber erreichen können, sonst droht eine Ablehnung.
 
-**Vorschlag:** einen **eigenen kostenlosen Groq-Key nur für die Prüfung** anlegen, z. B. mit dem
-Namen `play-review`. Der Gratis-Tarif kostet nichts, und den Key kannst du jederzeit löschen
-und ersetzen → **A7**.
+**Vorschlag:** einen **eigenen OpenRouter-Key nur für die Prüfung** anlegen, Name
+`play-review`, mit **Ausgabelimit** („Credit limit“, z. B. 2 $). Eine Prüfung kostet
+Bruchteile eines Cents, mehr als das Limit kann der Key nie kosten, und du kannst ihn jederzeit
+löschen und ersetzen → **A7**. (Einen kostenlosen Weg gibt es seit dem Ausbau von Groq nicht
+mehr.)
 
 *App-Inhalte → App-Zugriff → „Alle oder einige Funktionen sind eingeschränkt“ → Anleitung
 hinzufügen:*
 
 ```
-Name: Transcription API key (Groq)
+Name: Transcription API key (OpenRouter)
 Username: (not needed)
-Password: gsk_⚠️<review key>
+Password: sk-or-⚠️<review key>
 Instructions:
 The app has no account system. It needs an API key for a transcription service, which each
-user creates themselves (guide: ⚠️<link>). For review, please use the Groq key above:
+user creates themselves (guide: ⚠️<link>). For review, please use the OpenRouter key above:
 1. Open the app and tap "Einstellungen öffnen" (Open settings) or the gear icon (top right).
-2. Paste the key into the field "Groq API-Key" and go back with the arrow (top left).
+2. Paste the key into the field "OpenRouter API-Key" and go back with the arrow (top left).
    It is saved automatically.
 3. Record a short voice memo with any recorder app (or use any audio file), then share it
    via the Android share sheet and choose "Audio-Transkript → Transkript starten".
    Alternatively tap the folder icon in the app and pick an audio file.
-4. The transcript appears; tap play to listen. The summary feature needs an OpenRouter key
-   and is optional.
+4. The transcript appears; tap play to listen. For messages longer than two minutes the app
+   also offers an optional summary.
 The app UI is in German.
 ```

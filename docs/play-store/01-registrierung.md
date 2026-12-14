@@ -98,8 +98,8 @@ Was zählt:
 > 1. Tritt dieser Gruppe bei: ⚠️ <Link zur Google Group>. Nimm das Google-Konto, das auf deinem
 >    Handy im Play Store angemeldet ist.
 > 2. Öffne danach diesen Link und tippe auf „Tester werden“: ⚠️ <Opt-in-Link>
-> 3. Installiere die App über den Play Store und richte sie mit einem kostenlosen Groq-Key ein:
->    ⚠️ <Link zur Anleitung>
+> 3. Installiere die App über den Play Store und trage den OpenRouter-Key ein, den ich dir
+>    schicke (⚠️ Tester-Key mit Ausgabelimit, siehe cotrack D7). Anleitung: ⚠️ <Link zur Anleitung>
 > 4. Bitte **14 Tage nicht austreten** und die App ab und zu benutzen. Feedback gern an mich.
 > Wenn du sie schon über GitHub/Obtainium installiert hast: Das passt, siehe unten.
 

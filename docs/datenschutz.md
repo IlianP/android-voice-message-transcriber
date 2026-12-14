@@ -4,7 +4,7 @@ title: Datenschutzerklärung – Audio-Transkript
 
 > **ENTWURF, nicht veröffentlichen, bevor die mit ⚠️ markierten Punkte geklärt sind.**
 > Dieser Text wurde ohne Rechtsberatung erstellt. Er beschreibt, was die App technisch tut,
-> Stand Version 1.0.13 (Oktober 2026). Die juristische Einordnung (Rollen nach DSGVO,
+> Stand Dezember 2026 (nur noch ein Transkriptionsdienst: OpenRouter). Die juristische Einordnung (Rollen nach DSGVO,
 > Rechtsgrundlagen, Pflichtangaben) muss vor der Veröffentlichung geprüft werden, z. B. mit einem
 > seriösen Generator oder einer Beratung. Diesen Hinweis-Kasten vor dem Veröffentlichen entfernen.
 
@@ -22,7 +22,7 @@ Wohnanschrift stehen muss, ist offen, siehe `docs/play-store/05-kritische-fragen
 - Die App hat **keinen eigenen Server**. Der Entwickler erhält weder deine Sprachnachrichten noch
   Transkripte, API-Keys, Nutzungsdaten oder Absturzberichte.
 - Eine Sprachnachricht verlässt dein Gerät nur, wenn **du** sie zur Transkription teilst oder
-  auswählst. Sie geht dann **direkt** an den Transkriptionsdienst, dessen API-Key **du** in der
+  auswählst. Sie geht dann **direkt** an den Dienst OpenRouter, dessen API-Key **du** in der
   App eingetragen hast.
 - Die App enthält **keine Werbung, kein Tracking und keine Analyse-Bibliotheken**.
 - Verlauf, Einstellungen und Keys bleiben auf deinem Gerät und sind vom Cloud-Backup
@@ -33,24 +33,18 @@ Wohnanschrift stehen muss, ist offen, siehe `docs/play-store/05-kritische-fragen
 ### 3.1 Sprachnachrichten (Audio)
 
 Teilst du eine Audiodatei mit der App oder wählst du sie in der App aus, liest die App die Datei
-und sendet sie verschlüsselt (HTTPS) an **einen** der folgenden Dienste. Die Reihenfolge ist fest:
-Der erste Dienst, für den du einen Key hinterlegt hast, wird benutzt. Schlägt er fehl, versucht
-die App den nächsten.
+und sendet sie verschlüsselt (HTTPS) an den folgenden Dienst. Einen anderen Transkriptionsdienst
+nutzt die App nicht.
 
 | Dienst | Anbieter | Was übertragen wird | Speicherung beim Anbieter |
 |---|---|---|---|
-| OpenRouter (Modell Microsoft MAI-Transcribe-2.5) | OpenRouter, Inc., USA | Audio, gewählte Sprache | ⚠️ laut OpenRouter-Richtlinien prüfen und zitieren |
-| Groq (Modell Whisper) | Groq, Inc., USA | Audio, gewählte Sprache | ⚠️ laut Groq-Richtlinien prüfen und zitieren |
-| Soniox | Soniox, Inc., USA | Audio | Die App lädt die Datei hoch und löscht sie samt Transkript beim Anbieter direkt nach dem Abruf. Reste nach einem Absturz räumt sie beim nächsten Start ab. |
+| OpenRouter (Modell Microsoft MAI-Transcribe-2.5) | OpenRouter, Inc., USA; verarbeitet wird bei Microsoft | Audio, gewählte Sprache | ⚠️ laut OpenRouter-Richtlinien prüfen und zitieren |
 
-Die Übermittlung geschieht über **dein eigenes Konto** bei dem jeweiligen Dienst und unter dessen
-Nutzungs- und Datenschutzbedingungen, denen du bei der Anmeldung zugestimmt hast:
+Die Übermittlung geschieht über **dein eigenes Konto** bei OpenRouter und unter dessen Nutzungs-
+und Datenschutzbedingungen, denen du bei der Anmeldung zugestimmt hast:
+<https://openrouter.ai/privacy>
 
-- OpenRouter: <https://openrouter.ai/privacy>
-- Groq: <https://groq.com/privacy-policy>
-- Soniox: <https://soniox.com/privacy>
-
-⚠️ *Links vor Veröffentlichung prüfen.* ⚠️ *Drittlandübermittlung (USA): Hinweis und
+⚠️ *Link vor Veröffentlichung prüfen.* ⚠️ *Drittlandübermittlung (USA): Hinweis und
 Rechtsgrundlage klären.* Der Vertrag besteht zwischen dir und dem Anbieter, nicht mit dem
 Entwickler.
 
@@ -67,9 +61,9 @@ zusammengefasst.
 
 ### 3.3 API-Keys
 
-Deine API-Keys gibst du selbst in der App ein. Sie werden **verschlüsselt** auf dem Gerät
-gespeichert (Android Keystore) und ausschließlich an den jeweiligen Dienst gesendet, um die
-Anfrage zu autorisieren.
+Deinen API-Key gibst du selbst in der App ein. Er wird **verschlüsselt** auf dem Gerät
+gespeichert (Android Keystore) und ausschließlich an OpenRouter gesendet, um die Anfrage zu
+autorisieren.
 
 ### 3.4 Verlauf und zwischengespeicherte Nachrichten (nur auf dem Gerät)
 
@@ -99,7 +93,7 @@ Absturzberichte mit Gerätedaten zeigt, und ob das hier erwähnt werden muss.*
 
 | Berechtigung | Zweck |
 |---|---|
-| Internet | Senden der Audiodatei bzw. des Textes an den gewählten Dienst |
+| Internet | Senden der Audiodatei bzw. des Textes an OpenRouter |
 | Vordergrunddienst (Medienwiedergabe) | Wiedergabe läuft weiter, wenn die App im Hintergrund ist; zeigt die Wiedergabe-Benachrichtigung |
 
 Die App fragt **nicht** nach Mikrofon, Kontakten, Standort oder Speicherzugriff. Sie sieht nur die
@@ -109,14 +103,13 @@ Dateien, die du ihr ausdrücklich teilst oder auswählst.
 
 ⚠️ *Abschnitt zu Betroffenenrechten (Auskunft, Löschung usw.) und Beschwerderecht bei einer
 Aufsichtsbehörde je nach rechtlicher Einordnung ergänzen.* Praktisch gilt: Daten auf deinem
-Gerät löschst du selbst (Verlauf löschen oder App deinstallieren). Daten bei den
-Transkriptionsdiensten verwaltest du in deinem Konto dort, und Anfragen dazu richtest du an den
-jeweiligen Anbieter.
+Gerät löschst du selbst (Verlauf löschen oder App deinstallieren). Daten bei OpenRouter
+verwaltest du in deinem Konto dort, und Anfragen dazu richtest du an OpenRouter.
 
 ## 6. Kinder
 
 Die App richtet sich nicht an Kinder. ⚠️ *Zielgruppe in der Play Console entsprechend angeben
-(18+ oder 13+), passend zu den Mindestalter-Regeln der Anbieter.*
+(18+ oder 13+), passend zu den Mindestalter-Regeln von OpenRouter.*
 
 ## 7. Änderungen
 

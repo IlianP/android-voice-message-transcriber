@@ -185,8 +185,6 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
     val queue = remember { PendingQueue(context) }
 
     var openRouterKey by remember { mutableStateOf(settings.openRouterApiKey) }
-    var groqKey by remember { mutableStateOf(settings.groqApiKey) }
-    var sonioxKey by remember { mutableStateOf(settings.sonioxApiKey) }
     var langCode by remember { mutableStateOf(settings.languageCode) }
     // A screen of its own, swapped in for this one - see [SettingsScreen].
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -208,7 +206,6 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var elapsedSeconds by remember { mutableIntStateOf(0) }
     var job by remember { mutableStateOf<Job?>(null) }
-    var debugLog by remember { mutableStateOf(DebugLog.get(context)) }
 
     // What the player plays: the message(s) just shared or picked, or the stored copies of an
     // entry taken from the history. More than one for a batch.
@@ -240,7 +237,7 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
     // instead of making the user wait for the transcript and then tap again.
     var summaryRequested by rememberSaveable { mutableStateOf(false) }
 
-    val hasKey = openRouterKey.isNotBlank() || groqKey.isNotBlank() || sonioxKey.isNotBlank()
+    val hasKey = openRouterKey.isNotBlank()
 
     /** Drops the summary on screen, and one still being made, along with the transcript it was for. */
     fun resetSummary() {
@@ -275,8 +272,6 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
         settingsOpen = false
         // Typed without trimming; the store trims, so read the keys back as they will be used.
         openRouterKey = settings.openRouterApiKey
-        groqKey = settings.groqApiKey
-        sonioxKey = settings.sonioxApiKey
         if (limits != settings.historyLimits) {
             settings.historyLimits = limits
             scope.launch {
@@ -353,14 +348,9 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
                 val texts = WizperClient.transcribeAll(
                     payloads,
                     openRouterKey,
-                    groqKey,
-                    sonioxKey,
                     langCode,
                     onProgress = { doneCount = it },
-                ) { info ->
-                    DebugLog.addSonioxJob(context, info)
-                    debugLog = DebugLog.get(context)
-                }
+                )
                 segments = texts
                 result = WizperClient.joinTranscripts(texts)
                 // Stored right away, audio and all: from here on the message survives the app
@@ -459,18 +449,6 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
         }
     }
 
-    // Safety net: if a previous run was killed before it could clean up, the audio would sit on
-    // Soniox indefinitely (they never expire uploads themselves). Sweep it here, off the hot path.
-    LaunchedEffect(Unit) {
-        val key = settings.sonioxApiKey
-        if (key.isBlank()) return@LaunchedEffect
-        val removed = runCatching { SonioxClient.cleanUpLeftovers(key) }.getOrDefault(0)
-        if (removed > 0) {
-            DebugLog.addSonioxJob(context, "$removed Reste beim Start aufgeräumt")
-            debugLog = DebugLog.get(context)
-        }
-    }
-
     LaunchedEffect(running) {
         if (running) {
             while (true) {
@@ -485,10 +463,6 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
             history = history,
             openRouterKey = openRouterKey,
             onOpenRouterKeyChange = { openRouterKey = it; settings.openRouterApiKey = it },
-            groqKey = groqKey,
-            onGroqKeyChange = { groqKey = it; settings.groqApiKey = it },
-            sonioxKey = sonioxKey,
-            onSonioxKeyChange = { sonioxKey = it; settings.sonioxApiKey = it },
             langCode = langCode,
             onLangSelect = { langCode = it; settings.languageCode = it },
             limits = settings.historyLimits,
@@ -612,15 +586,6 @@ fun AppScreen(sharedUris: List<Uri>, shareDeliveryId: Int = 0) {
                         "Teile eine Sprachnachricht oder Audio-Datei aus einer anderen App (z. B. WhatsApp) mit „Audio-Transkript“ → „Transkript starten“ – oder wähle über das Ordner-Symbol oben eine Datei aus – um sie zu transkribieren. " +
                             "Mehrere Nachrichten am Stück: alle bis auf die letzte mit „Zwischenspeichern“ teilen, die letzte mit „Transkript starten“.",
                         style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-
-                if (BuildConfig.DEBUG) {
-                    Spacer(Modifier.height(8.dp))
-                    DebugPanel(
-                        log = debugLog,
-                        onCopy = { copyText(context, clipboard, debugLog) },
-                        onClear = { DebugLog.clear(context); debugLog = "" },
                     )
                 }
             }
@@ -959,7 +924,7 @@ private fun MissingKeyCard(onOpenSettings: () -> Unit) {
         ) {
             Text("Noch kein API-Key eingetragen", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Ohne Key kann nichts transkribiert werden. Kostenlos geht es mit einem Groq-Key, die Anleitung zeigt Schritt für Schritt, wie.",
+                "Ohne Key kann nichts transkribiert werden. Die App nutzt OpenRouter, die Anleitung zeigt Schritt für Schritt, wie du einen Key anlegst und was er kostet.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1119,40 +1084,6 @@ private fun relativeTime(timestamp: Long, now: Long = System.currentTimeMillis()
         hours < 24 -> "vor $hours Stunden"
         days == 1L -> "gestern"
         else -> "vor $days Tagen"
-    }
-}
-
-@Composable
-private fun DebugPanel(
-    log: String,
-    onCopy: () -> Unit,
-    onClear: () -> Unit,
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text("Debug: Soniox-Jobs", style = MaterialTheme.typography.titleMedium)
-            if (log.isBlank()) {
-                Text(
-                    "Noch keine Jobs. Greift erst, wenn der Soniox-Fallback genutzt wird.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            } else {
-                Text(log, style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onCopy) { Text("Kopieren") }
-                    OutlinedButton(onClick = onClear) { Text("Leeren") }
-                }
-                Text(
-                    "Tipp: IDs in der Soniox-Console prüfen – Datei und Job sollten dort nicht mehr auftauchen.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
     }
 }
 

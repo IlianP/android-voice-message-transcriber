@@ -12,13 +12,13 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
- * Primary transcription via OpenRouter's speech-to-text endpoint, running Microsoft's
+ * Transcription via OpenRouter's speech-to-text endpoint, running Microsoft's
  * MAI-Transcribe-2.5 (successor of MAI-Transcribe-2, same price).
  *
  * OpenRouter bills the model at Microsoft's own list price, so this is the same rate as calling
  * Azure directly, but without needing an Azure subscription and Foundry resource. The audio is
- * sent inline as base64 in a single JSON request — no upload/poll/delete cycle like Soniox, and
- * nothing is left behind on the provider side.
+ * sent inline as base64 in a single JSON request — no upload/poll/delete cycle, and nothing is
+ * left behind on the provider side.
  */
 object OpenRouterClient {
     /** Overridable only so tests can point at a [okhttp3.mockwebserver.MockWebServer] instead. */
@@ -28,20 +28,20 @@ object OpenRouterClient {
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
     /**
-     * OpenRouter accepts a fixed set of format names. Our extensions are broader (they follow
-     * what Groq's multipart endpoint takes), so map the extras onto the container that actually
-     * carries them.
-     */
-    /**
-     * Formats that the file extension alone cannot express. [readAudio] renames a raw AAC file
-     * to `audio.m4a`, because `aac` is not one of the extensions Groq's endpoint takes - but
-     * those bytes are ADTS AAC, not an MP4 container, and OpenRouter is told the format outright
-     * rather than sniffing it. So the MIME type has the last word where the two disagree.
+     * Formats that the file extension alone cannot express. [readAudio] names a raw AAC file
+     * `audio.m4a` (a leftover from the Groq fallback, whose endpoint took no `aac`; history
+     * copies made since carry that name too) - but those bytes are ADTS AAC, not an MP4
+     * container, and OpenRouter is told the format outright rather than sniffing it. So the MIME
+     * type has the last word where the two disagree.
      */
     private val MIME_TO_FORMAT = mapOf(
         "audio/aac" to "aac",
     )
 
+    /**
+     * OpenRouter accepts a fixed set of format names; [readAudio]'s extensions are broader, so
+     * map the extras onto the container that actually carries them.
+     */
     private val EXT_TO_FORMAT = mapOf(
         "flac" to "flac",
         "mp3" to "mp3",

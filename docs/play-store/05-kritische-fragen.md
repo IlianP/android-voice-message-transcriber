@@ -30,7 +30,7 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
   Original anhören“)? **Empfehlung:** Ja, ein Satz kostet nichts.
 - Kosten: Nutzer zahlen selbst beim Anbieter. Erzeugt ein Fehler in der App versehentlich viele
   Anfragen, z. B. durch eine Wiederholungsschleife, zahlt der Nutzer. Heute macht die App pro
-  Nachricht höchstens einen Versuch je Anbieter. **Empfehlung:** In der Anleitung zum
+  Nachricht genau einen Versuch. **Empfehlung:** In der Anleitung zum
   Ausgabelimit bei OpenRouter raten (steht schon drin).
 
 ## K3 – Support
@@ -53,7 +53,7 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
   defekten Geräten ist dokumentiert.
 - Familie/Freunde, die sich einen Key teilen: Abrechnung und Einsicht in den Verbrauch liegen
   beim Key-Inhaber. Das steht in der Anleitung.
-- ⚠️ Offen: Erlauben die Nutzungsbedingungen von OpenRouter/Groq/Soniox, dass Endnutzer ihren Key
+- ⚠️ Offen: Erlauben die Nutzungsbedingungen von OpenRouter, dass Endnutzer ihren Key
   in eine Drittanbieter-App eintragen? Bei Diensten mit „Bring your own key“ ist das üblich, aber
   vor dem Start einmal in deren AGB nachsehen.
 
@@ -98,11 +98,12 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
   sich das für „mehrere Menschen“? Alternative: weiter nur GitHub/Obtainium und die künftige
   Entwicklerverifizierung (siehe 01) außerhalb von Play erledigen.
 
-## K9 – Datenschutz beim primären Anbieter
+## K9 – Datenschutz beim Transkriptionsdienst
 
 - Die **Zusammenfassung** erzwingt bei OpenRouter `data_collection: deny` und `zdr: true`.
   Die **Transkription** über OpenRouter (`OpenRouterClient.kt`) setzt diese Routing-Vorgaben
   **nicht**. Für die Store-Angabe „Daten werden nicht gespeichert“ wäre es konsistent, das
   nachzuziehen, sofern MAI-Transcribe-2.5 dann noch erreichbar ist. Idee I3 in cotrack (`AT:I3`).
-- Die README-Sektion „Datenschutz“ nannte bis zu dieser Überarbeitung noch Groq als
-  Hauptanbieter. Sie ist jetzt korrigiert.
+- Seit Dezember 2026 ist OpenRouter der **einzige** Transkriptionsdienst (Groq und Soniox sind
+  ausgebaut). Damit hängt die Store-Angabe zur Speicherung allein an OpenRouter bzw. Microsoft,
+  was I3 wichtiger macht.

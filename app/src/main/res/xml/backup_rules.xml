@@ -11,8 +11,8 @@
     legt die App einen frischen, verschluesselten Store an und fragt die Keys neu ab.
 
     settings.xml ist der alte Klartext-Store aus fruehen Versionen. Auf einem Geraet, das nie
-    migriert hat, stuende dort ein Groq-Key im Klartext - der gehoert erst recht nicht in ein
-    Cloud-Backup.
+    migriert hat, stuende dort ein API-Key im Klartext (bis die App die Datei beim naechsten Start
+    leert) - der gehoert erst recht nicht in ein Cloud-Backup.
 -->
 <full-backup-content>
     <exclude domain="file" path="history" />
