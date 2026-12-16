@@ -54,7 +54,7 @@ class SummaryClientTest {
         assertEquals("Bearer key-1", request.getHeader("Authorization"))
 
         val body = JSONObject(request.body.readUtf8())
-        assertEquals("deepseek/deepseek-v4.1-flash", body.getString("model"))
+        assertEquals("deepseek/deepseek-v4.1-flash-1214", body.getString("model"))
         val messages = body.getJSONArray("messages")
         assertEquals("system", messages.getJSONObject(0).getString("role"))
         val user = messages.getJSONObject(1)
