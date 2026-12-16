@@ -17,8 +17,8 @@ import java.util.concurrent.TimeUnit
  *
  * OpenRouter bills the model at Microsoft's own list price, so this is the same rate as calling
  * Azure directly, but without needing an Azure subscription and Foundry resource. The audio is
- * sent inline as base64 in a single JSON request — no upload/poll/delete cycle, and nothing is
- * left behind on the provider side.
+ * sent inline as base64 in a single JSON request — no upload/poll/delete cycle. Provider routing
+ * requests ZDR; the actual endpoint and account settings still need independent verification.
  */
 object OpenRouterClient {
     /** Overridable only so tests can point at a [okhttp3.mockwebserver.MockWebServer] instead. */
@@ -69,6 +69,8 @@ object OpenRouterClient {
     ): String = withContext(Dispatchers.IO) {
         val body = JSONObject().apply {
             put("model", MODEL)
+            // Fail closed: only endpoints with OpenRouter ZDR and no data collection.
+            put("provider", JSONObject().put("data_collection", "deny").put("zdr", true))
             put(
                 "input_audio",
                 JSONObject().apply {
