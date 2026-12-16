@@ -43,13 +43,14 @@ nutzt die App nicht.
 **Prüfstand 16.12.2026:** Die App verwendet derzeit den globalen OpenRouter-Endpunkt; ein
 Verarbeitungsort in Europa wird dadurch nicht zugesichert. Der Audio-Request verlangt in diesem
 Änderungsvorschlag ZDR-Routing und `data_collection: deny`; die veröffentlichte Version kann
-noch abweichen. Ob Kontoeinstellungen und der tatsächlich genutzte Modell-Endpunkt die
-jeweiligen Anforderungen erfüllen, ist gesondert zu prüfen. Aus Base64 und direkter Übertragung
+noch abweichen. Die Flags allein garantieren kein striktes ZDR: Safety Retention muss in der passenden
+Kontokonfiguration ausgeschlossen sein. Logging und temporäre Ergebnisspeicherung sind
+separat zu berücksichtigen. Siehe [Einrichtungsanleitung](anleitung-api-keys.md). Aus Base64 und direkter Übertragung
 folgt keine Speicherzusage. OpenRouter unterscheidet eigene Datenverarbeitung und die Praxis des
 jeweiligen Modellanbieters: <https://openrouter.ai/privacy>.
 
 Ab 10.01.2027 gelten laut OpenRouter für sensible und verbotene Daten weitere Bedingungen;
-diese sind vor Veröffentlichung und für die tatsächlich genutzte Funktion zu berücksichtigen:
+diese sind auch bei der privaten Nutzung des Dienstes zu beachten:
 <https://openrouter.ai/data-processing-agreement> (§ 2(f)).
 
 Die Übermittlung geschieht über **dein eigenes Konto** bei OpenRouter und unter dessen Nutzungs-
@@ -66,10 +67,8 @@ sie aufgenommen hat. ⚠️ *Ob und wie darauf hingewiesen werden muss, klären.
 ### 3.2 Zusammenfassung (Text)
 
 Tippst du auf „Zusammenfassen“, sendet die App den **Text** des Transkripts (nicht das Audio)
-über OpenRouter an das Sprachmodell DeepSeek V4.1 Flash. Die Anfrage verlangt von OpenRouter,
-nur Anbieter zu nutzen, die die Daten **weder speichern noch zum Training verwenden**
-(Einstellungen `data_collection: deny` und `zdr: true`). Ohne Tipp wird nie etwas
-zusammengefasst.
+über OpenRouter an das Sprachmodell DeepSeek V4.1 Flash. Die Anfrage verlangt `data_collection: deny` und `zdr: true`; die oben genannten
+Grenzen und Kontoeinstellungen gelten auch hier. Ohne Tipp wird nie etwas zusammengefasst.
 
 ### 3.3 API-Keys
 
@@ -120,8 +119,8 @@ verwaltest du in deinem Konto dort, und Anfragen dazu richtest du an OpenRouter.
 
 ## 6. Kinder
 
-Die App richtet sich nicht an Kinder. ⚠️ *Zielgruppe in der Play Console entsprechend angeben
-(18+ oder 13+), passend zu den Mindestalter-Regeln von OpenRouter.*
+OpenRouter verlangt gemäß [Nutzungsbedingungen § 2](https://openrouter.ai/terms) ein
+Mindestalter von 18 Jahren. Eine spätere Store-Veröffentlichung muss das berücksichtigen.
 
 ## 7. Änderungen
 
