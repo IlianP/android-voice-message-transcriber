@@ -110,8 +110,8 @@ GLM 5.3 Flash – man wartet ja am Bildschirm darauf.
   `preferred_min_throughput`). In der Messung so teuer wie reines Sortieren nach Tempo.
 - **3–7 Stichpunkte in der Sprache des Transkripts.** Ein Stapel geht mit nummerierten
   Nachrichten hinein. Das Transkript wird als Inhalt übergeben, nicht als Anweisung.
-- **Datenschutz-Routing:** der Request verlangt `data_collection: deny` und `zdr: true` –
-  OpenRouter leitet nur an Anbieter weiter, die weder trainieren noch speichern.
+- **Datenschutz-Routing:** der Request verlangt `data_collection: deny` und `zdr: true`.
+  Striktes ZDR setzt zusätzlich die passende Kontoeinstellung voraus; siehe [Einrichtung](docs/anleitung-api-keys.md).
 - **Im Verlauf gespeichert** (Feld `summary` im Eintrag), damit sie beim erneuten Öffnen nicht
   noch einmal bezahlt wird. Wird dieselbe Nachricht neu transkribiert, fällt die alte
   Zusammenfassung weg – sie gehörte zu einem anderen Text.
@@ -359,12 +359,14 @@ abgelegt – er steht an keiner Stelle im Code oder im Build.
 
 Die App hat keinen eigenen Server. Geteilte Audiodateien werden zur Transkription direkt an
 **OpenRouter** (MAI-Transcribe-2.5) gesendet; dort gelten dessen Datenschutzbestimmungen.
-API-Keys und Einstellungen bleiben lokal auf dem Gerät. Es findet keine Analyse,
-kein Tracking und keine Übertragung an Dritte darüber hinaus statt.
+API-Keys werden nur zur Autorisierung an OpenRouter gesendet und lokal gespeichert.
+Die App enthält kein eigenes Tracking oder eine eigene Analyse. OpenRouter vermittelt die
+Verarbeitung an Modellanbieter; die App betreibt keinen eigenen Server.
 
 Eine **Zusammenfassung** schickt den Transkript-Text (nicht das Audio) über OpenRouter an
-DeepSeek V4.1 Flash – nur auf ausdrücklichen Tipp, und nur an Anbieter, die laut OpenRouter weder
-mit den Daten trainieren noch sie speichern.
+DeepSeek V4.1 Flash – nur auf ausdrücklichen Tipp. Transkription und Zusammenfassung
+fordern ZDR und `data_collection: deny` an; Safety Retention, Logging und temporäre
+Ergebnisspeicherung müssen im eigenen Konto berücksichtigt werden. Siehe [Einrichtung](docs/anleitung-api-keys.md).
 
 Per „Zwischenspeichern" geparkte Sprachnachrichten liegen bis zur Transkription, höchstens aber
 24 Stunden, unter `filesDir/pending/` – ebenfalls privat und vom Backup ausgenommen.
