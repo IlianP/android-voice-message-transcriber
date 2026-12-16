@@ -102,11 +102,12 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
 
 ## K9 – Datenschutz beim Transkriptionsdienst
 
-- PR #21 verlangt für **Transkription und Zusammenfassung** `data_collection: deny` und
+- Seit PR #21 (Dezember 2026) verlangt die App für **Transkription und Zusammenfassung** `data_collection: deny` und
   `zdr: true`. Das ist keine Garantie für striktes ZDR: Safety Retention muss im Konto
   ausgeschlossen, Logging und temporäre Ergebnisspeicherung separat berücksichtigt werden.
   Siehe [Einrichtungsanleitung](../anleitung-api-keys.md). Keine pauschale Store-Aussage
-  zur Nicht-Speicherung daraus ableiten. Realtest des Audio-Endpunkts steht aus.
+  zur Nicht-Speicherung daraus ableiten. Ein synthetischer Realtest des Audio-Endpunkts mit
+  diesen Vorgaben lief am 16.12.2026 erfolgreich (Workflow „Zusammenfassung“, Variante `S`).
 - Seit Dezember 2026 ist OpenRouter der **einzige** Transkriptionsdienst (Groq und Soniox sind
   ausgebaut). Damit hängt die Store-Angabe zur Speicherung allein an OpenRouter bzw. Microsoft,
   weshalb die Kontoeinstellungen besonders wichtig sind.

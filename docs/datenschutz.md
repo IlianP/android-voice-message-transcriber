@@ -41,9 +41,8 @@ nutzt die App nicht.
 | OpenRouter (Modell Microsoft MAI-Transcribe-2.5) | OpenRouter, Inc., USA; verarbeitet wird bei Microsoft | Audio, gewählte Sprache | ⚠️ laut OpenRouter-Richtlinien prüfen und zitieren |
 
 **Prüfstand 16.12.2026:** Die App verwendet derzeit den globalen OpenRouter-Endpunkt; ein
-Verarbeitungsort in Europa wird dadurch nicht zugesichert. Der Audio-Request verlangt in diesem
-Änderungsvorschlag ZDR-Routing und `data_collection: deny`; die veröffentlichte Version kann
-noch abweichen. Die Flags allein garantieren kein striktes ZDR: Safety Retention muss in der passenden
+Verarbeitungsort in Europa wird dadurch nicht zugesichert. Der Audio-Request verlangt seit
+Dezember 2026 ZDR-Routing und `data_collection: deny` (App-Versionen davor noch nicht). Die Flags allein garantieren kein striktes ZDR: Safety Retention muss in der passenden
 Kontokonfiguration ausgeschlossen sein. Logging und temporäre Ergebnisspeicherung sind
 separat zu berücksichtigen. Siehe [Einrichtungsanleitung](anleitung-api-keys.md). Aus Base64 und direkter Übertragung
 folgt keine Speicherzusage. OpenRouter unterscheidet eigene Datenverarbeitung und die Praxis des
