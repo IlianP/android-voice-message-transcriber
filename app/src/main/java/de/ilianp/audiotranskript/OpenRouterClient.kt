@@ -69,7 +69,7 @@ object OpenRouterClient {
     ): String = withContext(Dispatchers.IO) {
         val body = JSONObject().apply {
             put("model", MODEL)
-            // Fail closed: only endpoints with OpenRouter ZDR and no data collection.
+            // Require privacy routing; strict ZDR additionally depends on account/guardrail settings.
             put("provider", JSONObject().put("data_collection", "deny").put("zdr", true))
             put(
                 "input_audio",
