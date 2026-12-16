@@ -14,7 +14,8 @@ und **parallel Anhören**.
     Nachfolger von MAI-Transcribe-2 (das den FLEURS-Benchmark anführte) und kostet ebenfalls
     0,10 $ pro Stunde Audio; OpenRouter reicht den
     Listenpreis von Microsoft durch, spart aber den Azure-Account. Audio geht base64-kodiert
-    in einem einzigen Request raus, es bleibt nichts beim Anbieter liegen. Frühere Fallbacks
+    in einem Request an OpenRouter. Der Übertragungsweg allein belegt nicht, ob oder wie lange
+    OpenRouter oder der ausführende Modellanbieter Daten speichern; siehe [Datenschutz](#datenschutz). Frühere Fallbacks
     (Groq, Soniox) sind ausgebaut; deren gespeicherte Keys löscht die App beim Start.
 - **▶️ Nachricht anhören** direkt beim Lesen, mit einstellbarem Tempo **1× / 1,5× / 2× / 2,5×**,
   Play/Pause, Fortschrittsleiste und Zeitanzeige.
