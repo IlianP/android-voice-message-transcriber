@@ -40,6 +40,17 @@ nutzt die App nicht.
 |---|---|---|---|
 | OpenRouter (Modell Microsoft MAI-Transcribe-2.5) | OpenRouter, Inc., USA; verarbeitet wird bei Microsoft | Audio, gewählte Sprache | ⚠️ laut OpenRouter-Richtlinien prüfen und zitieren |
 
+**Prüfstand 16.12.2026:** Die App verwendet derzeit den globalen OpenRouter-Endpunkt; ein
+Verarbeitungsort in Europa wird dadurch nicht zugesichert. Der Audio-Request erzwingt im Code
+kein ZDR-Routing. Ob Kontoeinstellungen und der tatsächlich genutzte Modell-Endpunkt die
+jeweiligen Anforderungen erfüllen, ist gesondert zu prüfen. Aus Base64 und direkter Übertragung
+folgt keine Speicherzusage. OpenRouter unterscheidet eigene Datenverarbeitung und die Praxis des
+jeweiligen Modellanbieters: <https://openrouter.ai/privacy>.
+
+Ab 10.01.2027 gelten laut OpenRouter für sensible und verbotene Daten weitere Bedingungen;
+diese sind vor Veröffentlichung und für die tatsächlich genutzte Funktion zu berücksichtigen:
+<https://openrouter.ai/data-processing-agreement> (§ 2(f)).
+
 Die Übermittlung geschieht über **dein eigenes Konto** bei OpenRouter und unter dessen Nutzungs-
 und Datenschutzbedingungen, denen du bei der Anmeldung zugestimmt hast:
 <https://openrouter.ai/privacy>
