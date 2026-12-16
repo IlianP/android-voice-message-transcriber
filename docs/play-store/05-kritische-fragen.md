@@ -53,9 +53,11 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
   defekten Geräten ist dokumentiert.
 - Familie/Freunde, die sich einen Key teilen: Abrechnung und Einsicht in den Verbrauch liegen
   beim Key-Inhaber. Das steht in der Anleitung.
-- ⚠️ Offen: Erlauben die Nutzungsbedingungen von OpenRouter, dass Endnutzer ihren Key
-  in eine Drittanbieter-App eintragen? Bei Diensten mit „Bring your own key“ ist das üblich, aber
-  vor dem Start einmal in deren AGB nachsehen.
+- OpenRouter verlangt laut [Nutzungsbedingungen § 2](https://openrouter.ai/terms) 18 Jahre.
+  § 3.2 verlangt die Sicherung der eigenen Zugangsdaten. Die App speichert ausschließlich
+  den eigenen Nutzer-Key lokal und sendet ihn nur an OpenRouter; keine gemeinsam genutzten Keys.
+  ⚠️ Bei späterer Store-Veröffentlichung die Zulässigkeit der manuellen Key-Eingabe im Zweifel
+  ausdrücklich bestätigen lassen.
 
 ## K5 – Daten Dritter in Sprachnachrichten
 
@@ -100,10 +102,11 @@ Wo „offen“ steht, habe ich bewusst nichts behauptet.
 
 ## K9 – Datenschutz beim Transkriptionsdienst
 
-- Die **Zusammenfassung** erzwingt bei OpenRouter `data_collection: deny` und `zdr: true`.
-  Die **Transkription** über OpenRouter (`OpenRouterClient.kt`) setzt diese Routing-Vorgaben
-  **nicht**. Für die Store-Angabe „Daten werden nicht gespeichert“ wäre es konsistent, das
-  nachzuziehen, sofern MAI-Transcribe-2.5 dann noch erreichbar ist. Idee I3 in cotrack (`AT:I3`).
+- PR #21 verlangt für **Transkription und Zusammenfassung** `data_collection: deny` und
+  `zdr: true`. Das ist keine Garantie für striktes ZDR: Safety Retention muss im Konto
+  ausgeschlossen, Logging und temporäre Ergebnisspeicherung separat berücksichtigt werden.
+  Siehe [Einrichtungsanleitung](../anleitung-api-keys.md). Keine pauschale Store-Aussage
+  zur Nicht-Speicherung daraus ableiten. Realtest des Audio-Endpunkts steht aus.
 - Seit Dezember 2026 ist OpenRouter der **einzige** Transkriptionsdienst (Groq und Soniox sind
   ausgebaut). Damit hängt die Store-Angabe zur Speicherung allein an OpenRouter bzw. Microsoft,
-  was I3 wichtiger macht.
+  weshalb die Kontoeinstellungen besonders wichtig sind.
