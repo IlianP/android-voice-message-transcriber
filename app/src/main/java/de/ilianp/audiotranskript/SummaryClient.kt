@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
  * Summarizes a finished transcript through OpenRouter's chat endpoint, with the same key that
  * already pays for MAI-Transcribe-2.5 - no further provider, no further key.
  *
- * The model is DeepSeek V4.1 Flash: cheap (fractions of a cent per summary), recent, near the
+ * The model is DeepSeek V4.1 Flash 1214: cheap (fractions of a cent per summary), recent, near the
  * price/capability Pareto front on Benchmark Heaven, and - unlike the equally cheap GLM 5.3
  * Flash - fast enough that waiting for the summary on screen does not drag.
  *
@@ -27,13 +27,16 @@ import java.util.concurrent.TimeUnit
  * ~5 s (once 22 s), at a third of the cost and with the same facts in it. Streamed, that bullet
  * is on screen ~0.8 s before the whole answer would be, for the same price.
  *
+ * Dec 16, 2026: synthetic ZDR A/B test (8 requests per model) found equal median total latency,
+ * faster long messages, better format compliance, and lower actual cost for checkpoint 1214.
+ *
  * Only ever called on the user's tap, never on its own: a summary sends the transcript to one
  * more provider, and that should be a choice.
  */
 object SummaryClient {
     /** Overridable only so tests can point at a [okhttp3.mockwebserver.MockWebServer] instead. */
     internal var baseUrl = "https://openrouter.ai/api/v1"
-    internal const val MODEL = "deepseek/deepseek-v4.1-flash"
+    internal const val MODEL = "deepseek/deepseek-v4.1-flash-1214"
 
     /** From this total length on, the screen offers a summary instead of just allowing one. */
     const val SUGGEST_FROM_MS = 2 * 60 * 1000
