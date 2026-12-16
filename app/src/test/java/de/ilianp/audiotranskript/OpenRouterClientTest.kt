@@ -111,6 +111,20 @@ class OpenRouterClientTest {
     }
 
     @Test
+    fun `transcribe does not retry without privacy controls when routing is unavailable`() = runTest {
+        server.enqueue(jsonResponse(404, """{"error":{"message":"No eligible endpoints"}}"""))
+
+        val error = runCatching { OpenRouterClient.transcribe(payload, "key-1", "") }.exceptionOrNull()
+
+        assertTrue(error is WizperException)
+        assertTrue(error!!.message!!.contains("No eligible endpoints"))
+        assertEquals(1, server.requestCount)
+        val provider = JSONObject(server.takeRequest().body.readUtf8()).getJSONObject("provider")
+        assertTrue(provider.getBoolean("zdr"))
+        assertEquals("deny", provider.getString("data_collection"))
+    }
+
+    @Test
     fun `transcribe surfaces the message from an HTTP error`() = runTest {
         server.enqueue(jsonResponse(402, """{"error":{"message":"Insufficient credits","code":402}}"""))
 
