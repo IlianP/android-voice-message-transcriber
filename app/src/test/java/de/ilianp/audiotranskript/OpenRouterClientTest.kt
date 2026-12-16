@@ -50,6 +50,9 @@ class OpenRouterClientTest {
 
         val body = JSONObject(request.body.readUtf8())
         assertEquals("microsoft/mai-transcribe-2.5", body.getString("model"))
+        val provider = body.getJSONObject("provider")
+        assertEquals("deny", provider.getString("data_collection"))
+        assertTrue(provider.getBoolean("zdr"))
         assertEquals("de", body.getString("language"))
         val audio = body.getJSONObject("input_audio")
         assertEquals("ogg", audio.getString("format"))
