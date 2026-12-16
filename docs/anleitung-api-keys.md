@@ -12,7 +12,7 @@ an dem der Dienst erkennt, dass die Anfrage von dir kommt und über dein Konto a
 > **Kurz gesagt:** Du brauchst einen Key von **OpenRouter**. Damit laufen Transkription und
 > Zusammenfassung. 5 $ Guthaben reichen für viele Stunden Sprachnachrichten.
 
-*Stand: November 2026. Preise und die Beschriftung der Webseiten ändern sich gelegentlich. Wenn
+*Stand: Dezember 2026. Preise und die Beschriftung der Webseiten ändern sich gelegentlich. Wenn
 etwas anders aussieht als hier beschrieben, findest du den Punkt meist unter „API Keys“ oder
 „Keys“ im Menü.*
 
@@ -43,7 +43,38 @@ etwas anders aussieht als hier beschrieben, findest du den Punkt meist unter „
 4. **Tipp:** Setze beim Anlegen ein **Ausgabelimit** („Credit limit“), zum Beispiel 2 $. Gerät
    der Key in falsche Hände, kann damit nicht mehr ausgegeben werden.
 5. Kopiere den Key. Er beginnt mit `sk-or-` und wird nur einmal angezeigt.
-6. Trage ihn in der App ins Feld **„OpenRouter API-Key“** ein (siehe unten).
+6. Richte einmalig die folgenden Datenschutzeinstellungen ein und trage den Key in die App ein.
+
+---
+
+## OpenRouter: Datenschutz einmalig einstellen
+
+1. Öffne [Settings → Privacy](https://openrouter.ai/settings/privacy) im richtigen Konto bzw. der
+   Organisation, zu der dein Key gehört. Aktiviere **Zero Data Retention (ZDR)** für „All other
+   models“ und wähle **ZDR only** (nicht „Allow Safety Retention“).
+2. Lasse Prompt-/Chat-Logging und freiwillige **Input & output logging**- bzw. Datenrabatt-Opt-ins
+   für den verwendeten Workspace ausgeschaltet. Falls Broadcast aktiv ist, prüfe, ob es Inhalte
+   an weitere Dienste weiterleitet.
+3. Deaktiviere **Temporary Output Storage**, sofern OpenRouter den Schalter im Konto anbietet;
+   andernfalls lässt sich die Deaktivierung laut [AVV § 2(d), 2(f)](https://openrouter.ai/data-processing-agreement)
+   schriftlich bei OpenRouter verlangen. Vor sensiblen Inhalten muss das geklärt sein.
+
+Beide App-Funktionen verlangen bereits ZDR-Routing und keine Datensammlung zum Training.
+Die Kontoeinstellungen sind trotzdem wichtig: Bei „Allow Safety Retention“ kann OpenRouter
+auch mit ZDR-Request-Flag Endpunkte mit Missbrauchsspeicherung zulassen. Ein globaler
+Endpunkt garantiert keine EU-Verarbeitung. Die App kann diese Kontoeinstellungen nicht
+prüfen oder für dich ändern. Sie versucht bei fehlendem zulässigem Endpunkt keinen
+Rückfall ohne Datenschutzfilter. Änderungen am gesamten Konto können andere Apps betreffen;
+bei Bedarf nutze eine getrennte OpenRouter-Konfiguration mit strengeren Guardrails.
+
+Teile nur Nachrichten, die du zur Verarbeitung weitergeben darfst. Keine Passwörter,
+Sicherheitscodes, vollständigen Kartendaten, genetischen oder identifizierenden biometrischen
+Daten oder sonstigen laut AVV verbotenen Inhalte übermitteln. Andere sensible Inhalte erst
+nach Erfüllung aller AVV-Bedingungen ab 10.01.2027. OpenRouter verlangt ein Mindestalter von 18 Jahren.
+
+Quellen: [ZDR-Dokumentation](https://openrouter.ai/docs/guides/features/zdr),
+[Dateneinstellungen](https://learn.openrouter.ai/courses/what-is-openrouter/manage-your-data),
+[Nutzungsbedingungen](https://openrouter.ai/terms).
 
 ---
 
@@ -55,7 +86,7 @@ etwas anders aussieht als hier beschrieben, findest du den Punkt meist unter „
 4. Fertig. Der Key wird sofort gespeichert, einen Speichern-Knopf gibt es nicht. Mit dem Pfeil
    oben links kommst du zurück.
 
-**Ausprobieren:** Öffne in WhatsApp (oder einer anderen App) eine Sprachnachricht. Tippe lange
+**Ausprobieren:** Öffne in WhatsApp (oder einer anderen App) eine eigens für den Test aufgenommene, unkritische Sprachnachricht. Tippe lange
 darauf, dann auf **Teilen** und wähle **„Audio-Transkript → Transkript starten“**.
 
 ---
@@ -64,12 +95,13 @@ darauf, dann auf **Teilen** und wähle **„Audio-Transkript → Transkript star
 
 **Was kostet mich das im Monat?**
 Bei OpenRouter etwa 0,10 $ pro Stunde Sprachnachrichten. Wer täglich zehn Nachrichten zu je einer
-Minute bekommt, zahlt grob **2 Cent im Monat**. Eine Zusammenfassung kostet Bruchteile eines Cents.
+Minute bekommt, zahlt grob **50 US-Cent im Monat** (bei 30 Tagen, ohne Zusammenfassungen und Aufladegebühr). Eine Zusammenfassung kostet Bruchteile eines Cents.
 Die 5 $ Startguthaben reichen also sehr lange.
 
 **Wer sieht meine Sprachnachrichten?**
-Nur OpenRouter (und Microsoft, dessen Modell dort läuft). Die App schickt das Audio direkt von
-deinem Handy dorthin, ohne Umweg über einen Server des App-Entwicklers. Für die Verarbeitung
+Die App schickt Audio direkt an OpenRouter zur Verarbeitung durch das Microsoft-Modell; bei einer
+optionalen Zusammenfassung geht der Text über OpenRouter an den ausgewählten DeepSeek-Modellanbieter.
+Ein eigener Server des App-Entwicklers ist daran nicht beteiligt. Für die Verarbeitung
 gelten die Datenschutzbestimmungen von OpenRouter. Details stehen in der
 [Datenschutzerklärung](datenschutz.md).
 
@@ -82,8 +114,8 @@ Lösche den Key auf der Webseite von OpenRouter (gleiche Seite wie beim Anlegen)
 an. Den neuen Key trägst du in der App ein, der alte ist damit wertlos.
 
 **Kann ich den Key eines Freundes benutzen?**
-Technisch ja, aber dann zahlt dein Freund für deine Nachrichten und sieht sie in seinem Verbrauch.
-Besser legt jeder seinen eigenen Key an.
+Verwende einen eigenen Key. Der Kontoinhaber verantwortet Kosten und Sicherheit seiner Zugangsdaten;
+Fremdschlüssel solltest du nicht verwenden.
 
 **Die App meldet einen Fehler mit „401“ oder „Unauthorized“.**
 Der Key ist falsch eingefügt (Leerzeichen, abgeschnitten) oder wurde gelöscht. Kopiere ihn erneut

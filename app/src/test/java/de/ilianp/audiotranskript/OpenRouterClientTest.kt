@@ -50,6 +50,9 @@ class OpenRouterClientTest {
 
         val body = JSONObject(request.body.readUtf8())
         assertEquals("microsoft/mai-transcribe-2.5", body.getString("model"))
+        val provider = body.getJSONObject("provider")
+        assertEquals("deny", provider.getString("data_collection"))
+        assertTrue(provider.getBoolean("zdr"))
         assertEquals("de", body.getString("language"))
         val audio = body.getJSONObject("input_audio")
         assertEquals("ogg", audio.getString("format"))
@@ -105,6 +108,20 @@ class OpenRouterClientTest {
 
         val body = JSONObject(server.takeRequest().body.readUtf8())
         assertEquals("m4a", body.getJSONObject("input_audio").getString("format"))
+    }
+
+    @Test
+    fun `transcribe does not retry without privacy controls when routing is unavailable`() = runTest {
+        server.enqueue(jsonResponse(404, """{"error":{"message":"No eligible endpoints"}}"""))
+
+        val error = runCatching { OpenRouterClient.transcribe(payload, "key-1", "") }.exceptionOrNull()
+
+        assertTrue(error is WizperException)
+        assertTrue(error!!.message!!.contains("No eligible endpoints"))
+        assertEquals(1, server.requestCount)
+        val provider = JSONObject(server.takeRequest().body.readUtf8()).getJSONObject("provider")
+        assertTrue(provider.getBoolean("zdr"))
+        assertEquals("deny", provider.getString("data_collection"))
     }
 
     @Test

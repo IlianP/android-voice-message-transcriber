@@ -27,7 +27,41 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: MAI-Transcribe ZDR smoke test (synthetische Sprache)
+        if: contains(inputs.only, 'S')
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng
+          espeak-ng -v de -w /tmp/zdr-smoke.wav "Das ist ein synthetischer Test. Der Termin ist morgen um zehn Uhr."
+          python3 - <<'PY'
+          import base64, json, os, urllib.request, urllib.error
+          from pathlib import Path
+          key = os.environ.get("OPENROUTER_API_KEY", "")
+          if not key:
+              raise SystemExit("OPENROUTER_API_KEY fehlt.")
+          payload = {
+              "model": "microsoft/mai-transcribe-2.5",
+              "provider": {"data_collection": "deny", "zdr": True},
+              "input_audio": {"data": base64.b64encode(Path("/tmp/zdr-smoke.wav").read_bytes()).decode(), "format": "wav"},
+              "language": "de",
+          }
+          req = urllib.request.Request("https://openrouter.ai/api/v1/audio/transcriptions",
+              data=json.dumps(payload).encode(), headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = json.load(response)
+          except urllib.error.HTTPError as error:
+              raise SystemExit(f"MAI-Transcribe ZDR: HTTP {error.code}")
+          if result.get("error") or not result.get("text", "").strip():
+              raise SystemExit("MAI-Transcribe ZDR: fehlendes Transkript oder API-Fehler")
+          print("MAI-Transcribe ZDR: " + result["text"])
+          assert "termin" in result["text"].lower(), "Testphrase nicht erkannt"
+          PY
       - name: Messen
+        if: inputs.only != 'S'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           RUNS: ${{ inputs.runs }}
@@ -37,7 +71,7 @@ jobs:
             --out zusammenfassungen.md | tee out.txt
           sed -n '/^## Geschwindigkeit/,/^Alle Zusammenfassungen/p' out.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Zusammenfassungen sichern
-        if: always()
+        if: always() && inputs.only != 'S'
         uses: actions/upload-artifact@v4
         with:
           name: zusammenfassungen

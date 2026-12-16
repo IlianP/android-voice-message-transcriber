@@ -9,6 +9,9 @@ diese Datei ergänzt nur, was für die Arbeit am Repo selbst wichtig ist.
 ## Transkriptions-Provider
 
 Es gibt genau einen: **OpenRouter** (`OpenRouterClient.kt`, `microsoft/mai-transcribe-2.5`).
+Der Request verlangt `provider.zdr` und `data_collection: deny` und wiederholt ohne zulässigen
+Endpunkt **nicht** ohne diese Vorgaben (Test in `OpenRouterClientTest`); striktes ZDR hängt
+zusätzlich an den Kontoeinstellungen (`docs/anleitung-api-keys.md`).
 `WizperClient.kt` kümmert sich um Stapel, Fehlermeldungen und Abbruch. Die früheren Fallbacks
 Groq und Soniox sind im Dezember 2026 bewusst ausgebaut worden (MAI-Transcribe lief zuverlässig,
 eine Datenschutzerklärung mit einem Anbieter ist einfacher); `Settings.dropObsoleteKeys` löscht
@@ -84,7 +87,7 @@ Robolectric leitet Befehle eines `MediaControllerCompat` nicht an die Session we
 ## Zusammenfassung
 
 `SummaryClient.kt` fasst ein Transkript über OpenRouter (`/chat/completions`) mit
-`deepseek/deepseek-v4.1-flash` zusammen – gewählt über die Benchmark-Heaven-API
+`deepseek/deepseek-v4.1-flash-1214` zusammen (seit 16.12.2026 nach synthetischem ZDR-Vergleich, README) – ursprünglich gewählt über die Benchmark-Heaven-API
 (`https://benchmarkheaven.com/api/dataset`, Doku im GitHub-Repo `fstandhartinger/model-market-comparison`,
 `API.md`), falls das Modell mal neu bewertet werden soll. Nur auf Tipp, nie automatisch; ab
 `SUGGEST_FROM_MS` (2 min, Dauer vom `MessagePlayerController`) wird sie als Karte angeboten – schon

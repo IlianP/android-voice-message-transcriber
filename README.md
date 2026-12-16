@@ -14,7 +14,8 @@ und **parallel Anhören**.
     Nachfolger von MAI-Transcribe-2 (das den FLEURS-Benchmark anführte) und kostet ebenfalls
     0,10 $ pro Stunde Audio; OpenRouter reicht den
     Listenpreis von Microsoft durch, spart aber den Azure-Account. Audio geht base64-kodiert
-    in einem einzigen Request raus, es bleibt nichts beim Anbieter liegen. Frühere Fallbacks
+    in einem Request an OpenRouter. Der Übertragungsweg allein belegt nicht, ob oder wie lange
+    OpenRouter oder der ausführende Modellanbieter Daten speichern; siehe [Datenschutz](#datenschutz). Frühere Fallbacks
     (Groq, Soniox) sind ausgebaut; deren gespeicherte Keys löscht die App beim Start.
 - **▶️ Nachricht anhören** direkt beim Lesen, mit einstellbarem Tempo **1× / 1,5× / 2× / 2,5×**,
   Play/Pause, Fortschrittsleiste und Zeitanzeige.
@@ -85,11 +86,7 @@ das Gerät nicht verlassen.
 ## Zusammenfassung
 
 `SummaryClient.kt` fasst ein fertiges Transkript über OpenRouters Chat-Endpunkt zusammen, mit
-**DeepSeek V4.1 Flash** (`deepseek/deepseek-v4.1-flash`, 0,10 $ / 0,50 $ pro Mio. Tokens Ein-/
-Ausgabe – eine Zusammenfassung kostet Bruchteile eines Cents). Ausgewählt anhand der
-[Benchmark-Heaven-API](https://benchmarkheaven.com) (September 2026): nahe der Preis-/Leistungs-
-Pareto-Front, jung, und mit ~235 Tokens/s deutlich schneller als das noch etwas günstigere
-GLM 5.3 Flash – man wartet ja am Bildschirm darauf.
+**DeepSeek V4.1 Flash 1214** (`deepseek/deepseek-v4.1-flash-1214`). Im [synthetischen ZDR-Vergleich vom 16.12.2026](https://github.com/IlianP/android-voice-message-transcriber/actions/runs/49760629330) mit vier Texten, je zwei Durchläufen: gleiche Kernaussagen (100 %), Format 8/8 statt 7/8, gleiche mediane Gesamtdauer (1,16 s), lange Texte schneller (1,59 statt 2,31 s), mediane Kosten 0,005 statt 0,011 US-Cent. GLM 5.3 Flash lehnte das Abschalten von Reasoning ab. Kleine Stichprobe; Anbieter und Preise können variieren.
 
 - **Nie automatisch.** Ab `SummaryClient.SUGGEST_FROM_MS` (2 Minuten, Einzelnachricht oder
   Stapel insgesamt) erscheint über dem Transkript eine Karte „Lange Nachricht · 4:32 –
@@ -109,8 +106,8 @@ GLM 5.3 Flash – man wartet ja am Bildschirm darauf.
   `preferred_min_throughput`). In der Messung so teuer wie reines Sortieren nach Tempo.
 - **3–7 Stichpunkte in der Sprache des Transkripts.** Ein Stapel geht mit nummerierten
   Nachrichten hinein. Das Transkript wird als Inhalt übergeben, nicht als Anweisung.
-- **Datenschutz-Routing:** der Request verlangt `data_collection: deny` und `zdr: true` –
-  OpenRouter leitet nur an Anbieter weiter, die weder trainieren noch speichern.
+- **Datenschutz-Routing:** der Request verlangt `data_collection: deny` und `zdr: true`.
+  Striktes ZDR setzt zusätzlich die passende Kontoeinstellung voraus; siehe [Einrichtung](docs/anleitung-api-keys.md).
 - **Im Verlauf gespeichert** (Feld `summary` im Eintrag), damit sie beim erneuten Öffnen nicht
   noch einmal bezahlt wird. Wird dieselbe Nachricht neu transkribiert, fällt die alte
   Zusammenfassung weg – sie gehörte zu einem anderen Text.
@@ -207,7 +204,7 @@ app/src/main/java/de/ilianp/audiotranskript/
 ├── QueueShareActivity.kt # unsichtbares Teilen-Ziel „Zwischenspeichern"
 ├── WizperClient.kt      # Orchestrierung: Stapel, Fehlermeldungen, Abbruch
 ├── OpenRouterClient.kt  # OpenRouter STT API (MAI-Transcribe-2.5)
-├── SummaryClient.kt     # Zusammenfassung über OpenRouter (DeepSeek V4.1 Flash)
+├── SummaryClient.kt     # Zusammenfassung über OpenRouter (DeepSeek V4.1 Flash 1214)
 ├── AudioInput.kt        # Liest die geteilte Audiodatei + MIME-/Endungs-Erkennung
 └── Settings.kt          # SharedPreferences + Sprachoptionen
 ```
@@ -358,12 +355,14 @@ abgelegt – er steht an keiner Stelle im Code oder im Build.
 
 Die App hat keinen eigenen Server. Geteilte Audiodateien werden zur Transkription direkt an
 **OpenRouter** (MAI-Transcribe-2.5) gesendet; dort gelten dessen Datenschutzbestimmungen.
-API-Keys und Einstellungen bleiben lokal auf dem Gerät. Es findet keine Analyse,
-kein Tracking und keine Übertragung an Dritte darüber hinaus statt.
+API-Keys werden nur zur Autorisierung an OpenRouter gesendet und lokal gespeichert.
+Die App enthält kein eigenes Tracking oder eine eigene Analyse. OpenRouter vermittelt die
+Verarbeitung an Modellanbieter; die App betreibt keinen eigenen Server.
 
 Eine **Zusammenfassung** schickt den Transkript-Text (nicht das Audio) über OpenRouter an
-DeepSeek V4.1 Flash – nur auf ausdrücklichen Tipp, und nur an Anbieter, die laut OpenRouter weder
-mit den Daten trainieren noch sie speichern.
+DeepSeek V4.1 Flash 1214 – nur auf ausdrücklichen Tipp. Transkription und Zusammenfassung
+fordern ZDR und `data_collection: deny` an; Safety Retention, Logging und temporäre
+Ergebnisspeicherung müssen im eigenen Konto berücksichtigt werden. Siehe [Einrichtung](docs/anleitung-api-keys.md).
 
 Per „Zwischenspeichern" geparkte Sprachnachrichten liegen bis zur Transkription, höchstens aber
 24 Stunden, unter `filesDir/pending/` – ebenfalls privat und vom Backup ausgenommen.
