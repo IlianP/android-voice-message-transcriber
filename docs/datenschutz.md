@@ -67,7 +67,7 @@ sie aufgenommen hat. ⚠️ *Ob und wie darauf hingewiesen werden muss, klären.
 ### 3.2 Zusammenfassung (Text)
 
 Tippst du auf „Zusammenfassen“, sendet die App den **Text** des Transkripts (nicht das Audio)
-über OpenRouter an das Sprachmodell DeepSeek V4.1 Flash. Die Anfrage verlangt `data_collection: deny` und `zdr: true`; die oben genannten
+über OpenRouter an das Sprachmodell DeepSeek V4.1 Flash 1214. Die Anfrage verlangt `data_collection: deny` und `zdr: true`; die oben genannten
 Grenzen und Kontoeinstellungen gelten auch hier. Ohne Tipp wird nie etwas zusammengefasst.
 
 ### 3.3 API-Keys
